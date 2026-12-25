@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDcore MENTORs — Live Job Board &amp; Career Finder</title>
+  <link rel="icon" type="image/jpeg" href="/logo.jpeg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { deepTeal: '#083F4B', medTeal: '#1F8089', warmGold: '#C9A55A', cream: '#FBF9F3', softTeal: '#E8F3F4' },
+          fontFamily: { sans: ['Poppins', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #FBF9F3; color: #083F4B; }
+    .tab-btn.active { background-color: #1F8089; color: #FFFFFF; box-shadow: 0 4px 12px rgba(8,63,75,0.2); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-cream text-deepTeal">
+  <header class="lg:hidden bg-deepTeal text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full overflow-hidden bg-cream flex items-center justify-center ring-2 ring-warmGold/60 shrink-0 shadow">
+        <img id="brand-logo-mobile" src="/logo.jpeg" alt="MEDcore MENTORs Official Logo" class="w-full h-full object-cover" onerror="handleLogoFallback(this)" />
+        <span style="display:none;" class="w-full h-full items-center justify-center text-deepTeal font-bold text-xs">MM</span>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight tracking-wide">MEDcore MENTORs</h1>
+        <p class="text-[11px] text-warmGold font-medium leading-tight">Live Job Board &amp; Career Finder</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" class="p-2 rounded-lg bg-medTeal/30 text-white text-xs font-semibold">Menu</button>
+  </header>
+
+  <aside id="sidebar" class="hidden lg:flex flex-col w-full lg:w-72 bg-deepTeal text-white shrink-0 lg:min-h-screen lg:sticky lg:top-0 z-30 shadow-xl">
+    <div class="p-6 border-b border-medTeal/40">
+      <div class="flex flex-col items-center text-center">
+        <div class="relative w-24 h-24 rounded-full shrink-0 shadow-lg ring-4 ring-warmGold/40 overflow-hidden bg-cream flex items-center justify-center">
+          <img id="brand-logo-desktop" src="/logo.jpeg" alt="MEDcore MENTORs Official Logo" class="w-full h-full object-cover" onerror="handleLogoFallback(this)" />
+          <span style="display:none;" class="w-full h-full items-center justify-center text-deepTeal font-bold text-sm leading-tight px-1">MM</span>
+        </div>
+        <h1 class="mt-3 font-bold text-lg tracking-wide leading-tight">MEDcore MENTORs</h1>
+        <p class="text-xs text-warmGold font-semibold mt-0.5 uppercase tracking-wider">Remote Healthcare Job Finder</p>
+        <p class="text-[11px] text-white/70 mt-1">Learn. Work. Grow.</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+      <button data-tab="radar" class="tab-btn active w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition flex items-center justify-between hover:bg-medTeal/40">
+        <span>Live Job Radar</span>
+        <span class="text-[10px] bg-warmGold text-deepTeal font-bold px-2 py-0.5 rounded-full" id="nav-job-count">0</span>
+      </button>
+      <button data-tab="linkedin" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-medTeal/40">LinkedIn Hub</button>
+      <button data-tab="scam" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-medTeal/40">Scam &amp; Fake Job Finder</button>
+      <button data-tab="cv" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-medTeal/40">CV &amp; ATS Studio</button>
+      <button data-tab="prep" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-medTeal/40">Interview Prep Coach</button>
+      <button data-tab="script" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-medTeal/40">Audio/Video &amp; Outreach</button>
+      <button data-tab="tracker" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition flex items-center justify-between hover:bg-medTeal/40">
+        <span>Application Tracker</span>
+        <span class="text-[10px] bg-white/20 text-white font-bold px-2 py-0.5 rounded-full" id="nav-tracker-count">0</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-medTeal/40 text-center">
+      <div class="flex items-center justify-between bg-medTeal/20 rounded-xl px-3 py-2 text-xs">
+        <span class="text-white/80">Salary View</span>
+        <button id="currency-toggle" class="bg-warmGold text-deepTeal font-bold px-2.5 py-1 rounded-lg text-[11px] hover:opacity-90 transition">USD / hr</button>
+      </div>
+      <p class="text-[10px] text-white/50 mt-3">Official MEDcore MENTORs Portal</p>
+    </div>
+  </aside>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-deepTeal text-white px-5 py-3 rounded-xl shadow-2xl border border-warmGold/40 text-sm font-medium transition-opacity duration-300"></div>
+
+    <section id="tab-radar" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-deepTeal/10">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-2xl font-bold text-deepTeal">Live Job Radar</h2>
+              <span id="live-engine-badge" class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Live API Connected</span>
+            </div>
+            <p class="text-sm text-deepTeal/70 mt-1">Actively search live remote U.S. &amp; global healthcare roles with CV match scores and country eligibility checks.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="auto-refresh-select" title="Auto-Refresh Interval" class="rounded-xl border border-deepTeal/20 bg-softTeal px-3 py-2 text-xs font-semibold text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal">
+              <option value="0">Auto-Refresh: Off</option>
+              <option value="5">Every 5 min</option>
+              <option value="10">Every 10 min</option>
+              <option value="15">Every 15 min</option>
+            </select>
+            <label class="flex items-center gap-2 text-xs font-medium bg-softTeal px-3 py-2 rounded-xl cursor-pointer">
+              <input type="checkbox" id="filter-saved-only" class="accent-medTeal" />
+              <span>Saved Only (<span id="saved-count">0</span>)</span>
+            </label>
+            <button id="btn-search-now" class="bg-medTeal hover:bg-deepTeal text-white font-semibold px-4 py-2 rounded-xl text-sm shadow transition">Search Live Jobs</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-5">
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">Preset Role Category</label>
+            <select id="preset-role" class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal">
+              <option value="all">All Remote Healthcare Roles</option>
+              <option value="Medical Billing">Medical Billing &amp; RCM</option>
+              <option value="Medical Coding">Medical Coding (CPC / ICD-10)</option>
+              <option value="Medical Scribing">Virtual Medical Scribing</option>
+              <option value="Virtual Medical Assistant">Virtual Medical Assistant (VMA)</option>
+              <option value="Prior Authorization">Prior Authorization / Eligibility</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">Custom Job Search</label>
+            <input id="custom-role" type="text" placeholder="e.g. Medical Scribe, RCM..." class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">Location / Scope</label>
+            <select id="location-filter" class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal">
+              <option value="all">All Remote Locations</option>
+              <option value="worldwide">Worldwide / Global Remote</option>
+              <option value="pakistan">Pakistan Eligible</option>
+              <option value="us-only">U.S. Only</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">Check Your Country</label>
+            <input id="applicant-country" type="text" value="" placeholder="Optional: e.g. Pakistan..." class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">EHR / Keyword Filter</label>
+            <input id="keyword-filter" type="text" placeholder="e.g. Epic, eCW, CPT..." class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="quickFilter('Medical Billing')" class="text-xs px-3 py-1.5 rounded-full bg-softTeal text-deepTeal font-medium hover:bg-warmGold/30 transition">Medical Billing</button>
+            <button type="button" onclick="quickFilter('Medical Coding')" class="text-xs px-3 py-1.5 rounded-full bg-softTeal text-deepTeal font-medium hover:bg-warmGold/30 transition">Medical Coding</button>
+            <button type="button" onclick="quickFilter('Medical Scribing')" class="text-xs px-3 py-1.5 rounded-full bg-softTeal text-deepTeal font-medium hover:bg-warmGold/30 transition">Medical Scribing</button>
+            <button type="button" onclick="quickFilter('Virtual Medical Assistant')" class="text-xs px-3 py-1.5 rounded-full bg-softTeal text-deepTeal font-medium hover:bg-warmGold/30 transition">VMA</button>
+            <button type="button" onclick="quickFilter('Prior Authorization')" class="text-xs px-3 py-1.5 rounded-full bg-softTeal text-deepTeal font-medium hover:bg-warmGold/30 transition">Prior Auth</button>
+            <button type="button" onclick="quickFilter('all')" class="text-xs px-3 py-1.5 rounded-full border border-deepTeal/20 text-deepTeal font-medium hover:bg-cream transition">Clear</button>
+          </div>
+          <span id="last-refresh-label" class="text-[11px] text-deepTeal/60 font-medium">Searching live feeds...</span>
+        </div>
+      </div>
+
+      <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <section id="tab-linkedin" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-6">
+        <h2 class="text-2xl font-bold text-deepTeal">LinkedIn Hub</h2>
+        <p class="text-sm text-deepTeal/70 mt-1">Launch precision searches for both official LinkedIn Job Listings and direct recruiter Hiring Posts.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">Target Role</label>
+            <input id="li-role" type="text" value="Medical Billing" class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-deepTeal/80 mb-1.5">Extra Keywords</label>
+            <input id="li-keywords" type="text" value="remote USA hiring" class="w-full rounded-xl border border-deepTeal/20 bg-cream px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+          <button onclick="openLinkedInSearch('jobs')" class="bg-deepTeal hover:bg-medTeal text-white rounded-xl p-4 text-left shadow transition">
+            <p class="font-bold text-base">LinkedIn Official Job Listings</p>
+            <p class="text-xs text-white/80 mt-1">Opens live remote job listings posted on LinkedIn Jobs.</p>
+          </button>
+          <button onclick="openLinkedInSearch('posts')" class="bg-medTeal hover:bg-deepTeal text-white rounded-xl p-4 text-left shadow transition">
+            <p class="font-bold text-base">LinkedIn Simple Hiring Posts</p>
+            <p class="text-xs text-white/80 mt-1">Opens feed posts where recruiters say "we are hiring" or share direct emails.</p>
+          </button>
+        </div>
+        <div class="mt-6 bg-softTeal rounded-xl p-4 border border-medTeal/20">
+          <p class="text-xs font-bold uppercase tracking-wider text-medTeal">Sample Outreach DM for LinkedIn Hiring Posts</p>
+          <p id="li-dm-template" class="text-sm text-deepTeal mt-2 leading-relaxed">Hello [Name], I saw your post regarding the remote [Role] opening. I am trained in U.S. healthcare workflows, EHR charting/RCM compliance, and HIPAA standards through MEDcore MENTORs. I would love to share my ATS-ready resume and a brief 45-second intro. Could we connect?</p>
+          <button onclick="copyText('li-dm-template')" class="mt-3 text-xs bg-deepTeal text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-medTeal transition">Copy Outreach DM</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-scam" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-6">
+        <h2 class="text-2xl font-bold text-deepTeal">Scam &amp; Fake Job Finder</h2>
+        <p class="text-sm text-deepTeal/70 mt-1">Paste any job description from WhatsApp, Telegram, LinkedIn, or Indeed to check for remote healthcare scams.</p>
+        <textarea id="scam-input" rows="7" placeholder="Paste the full job post, salary offer, email/contact details, and interview instructions here..." class="w-full mt-4 rounded-xl border border-deepTeal/20 bg-cream p-4 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal"></textarea>
+        <div class="flex gap-3 mt-4">
+          <button id="btn-scan-scam" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow transition">Analyze Safety</button>
+          <button onclick="document.getElementById('scam-input').value=''; document.getElementById('scam-result').classList.add('hidden');" class="border border-deepTeal/20 text-deepTeal font-medium px-4 py-2.5 rounded-xl text-sm hover:bg-cream transition">Clear</button>
+        </div>
+        <div id="scam-result" class="hidden mt-6 rounded-2xl border p-5 space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="tab-cv" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-deepTeal/10 pb-4">
+          <div class="flex-1">
+            <h2 class="text-2xl font-bold text-deepTeal">CV &amp; ATS Studio</h2>
+            <p class="text-sm text-deepTeal/70 mt-1">Target Role: <span id="cv-target-job-label" class="font-bold text-medTeal">None Selected</span></p>
+            <div class="mt-2 max-w-md">
+              <label for="cv-job-selector" class="block text-[11px] font-semibold text-deepTeal/70 mb-1">Switch Target Job Role for CV:</label>
+              <select id="cv-job-selector" class="w-full rounded-lg border border-deepTeal/20 bg-cream px-3 py-1.5 text-xs font-medium text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal"></select>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 bg-softTeal px-4 py-2 rounded-xl shrink-0">
+            <span class="text-xs font-semibold text-deepTeal">ATS Match Score</span>
+            <span id="ats-score-value" class="text-xl font-extrabold text-medTeal">0%</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-deepTeal/70 mr-1">CV Profile Slot:</span>
+          <div id="cv-slots-container" class="flex flex-wrap items-center gap-2"></div>
+          <button type="button" id="btn-add-cv-slot" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-dashed border-medTeal text-medTeal hover:bg-softTeal transition">+ Add Custom Slot</button>
+          <label class="ml-auto text-xs font-semibold px-3 py-1.5 rounded-lg bg-warmGold/25 text-deepTeal cursor-pointer hover:bg-warmGold/40 transition">
+            Upload PDF / .TXT CV
+            <input id="cv-file-upload" type="file" accept=".pdf,.txt,.md" class="hidden" />
+          </label>
+        </div>
+        <textarea id="cv-textarea" rows="8" placeholder="Paste your resume text here (summary, skills, EHR tools, CPT/ICD-10, experience, certifications)..." class="w-full rounded-xl border border-deepTeal/20 bg-cream p-4 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal"></textarea>
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-save-cv" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow transition">Save CV &amp; Check ATS Score</button>
+          <button id="btn-tailor-cv" class="bg-warmGold hover:opacity-90 text-deepTeal font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">Generate ATS-Tailored CV</button>
+          <button id="btn-download-pdf" class="bg-medTeal hover:bg-deepTeal text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow transition">Download / Save PDF</button>
+          <button id="btn-download-doc" class="border border-deepTeal/30 text-deepTeal font-semibold px-4 py-2.5 rounded-xl text-sm hover:bg-softTeal transition">Download .DOC</button>
+        </div>
+        <div id="ats-keywords-box" class="hidden bg-cream rounded-xl border border-deepTeal/15 p-4 text-sm"></div>
+        <label class="flex items-center gap-2.5 bg-softTeal/70 border border-medTeal/20 rounded-xl px-4 py-2.5 text-xs font-semibold text-deepTeal cursor-pointer">
+          <input id="cv-include-medcore" type="checkbox" class="accent-medTeal w-4 h-4" checked />
+          <span>Add dedicated <strong>MEDcore MENTORs (6 Months — Practice Fusion EHR)</strong> practical experience section if trained at MEDcore MENTORs</span>
+        </label>
+        <div id="cv-missing-info-box" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 text-xs leading-relaxed space-y-3">
+          <div id="cv-missing-info-list"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+            <input id="missing-full-name" type="text" placeholder="Full Name (e.g. Dr. Ayesha Khan)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+            <input id="missing-email" type="email" placeholder="Email Address" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+            <input id="missing-phone" type="text" placeholder="Phone / WhatsApp (+92 300...)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+            <input id="missing-linkedin" type="text" placeholder="LinkedIn URL (linkedin.com/in/...)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+            <input id="missing-education" type="text" placeholder="University / Degree Details" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+            <input id="missing-dates" type="text" placeholder="Experience Dates (e.g. 01/2025 – Present)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-apply-missing-info" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-4 py-2 rounded-lg text-xs shadow transition">Apply Details &amp; Regenerate CV</button>
+          </div>
+        </div>
+        <div id="tailored-cv-output" class="hidden bg-white rounded-xl border border-medTeal/30 p-6 shadow-inner overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <section id="tab-prep" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-deepTeal">Interview Prep Coach</h2>
+            <p class="text-sm text-deepTeal/70 mt-1">Preparing for: <span id="prep-job-label" class="font-bold text-medTeal">Select a job</span></p>
+          </div>
+          <button id="btn-generate-prep" class="bg-medTeal hover:bg-deepTeal text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow transition">Generate Q&amp;As</button>
+        </div>
+        <div id="prep-list" class="mt-6 space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="tab-script" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-deepTeal">Audio/Video Intro &amp; Outreach</h2>
+            <p class="text-sm text-deepTeal/70 mt-1">Tailored 45-second Loom/Vocaroo script for: <span id="script-job-label" class="font-bold text-medTeal">Select a job</span></p>
+          </div>
+          <button id="btn-generate-script" class="bg-medTeal hover:bg-deepTeal text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow transition">Generate Script</button>
+        </div>
+        <div id="script-output" class="bg-cream rounded-xl border border-deepTeal/15 p-5 text-sm leading-relaxed whitespace-pre-wrap">Click "Generate Script" to build a tailored audio/video intro script and recruiter email for the selected role.</div>
+        <button onclick="copyText('script-output')" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-4 py-2 rounded-xl text-xs transition">Copy Script</button>
+      </div>
+    </section>
+
+    <section id="tab-tracker" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-deepTeal/10 p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-2xl font-bold text-deepTeal">Application Tracker</h2>
+            <p class="text-sm text-deepTeal/70 mt-1">Track submitted roles, interview stages, and follow-up dates locally in your browser.</p>
+          </div>
+          <button id="btn-export-csv" class="bg-warmGold hover:opacity-90 text-deepTeal font-bold px-4 py-2 rounded-xl text-sm shadow transition">Export Tracker (.CSV)</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-deepTeal text-white">
+                <th class="p-3 rounded-tl-xl">Role</th>
+                <th class="p-3">Company</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Follow-Up Date</th>
+                <th class="p-3 rounded-tr-xl">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-tbody" class="divide-y divide-deepTeal/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let USD_TO_PKR = 278;
+    const STORAGE_KEYS = { SAVED: 'medcore_saved_jobs', TRACKER: 'medcore_tracker', CVS: 'medcore_cv_slots' };
+    let allJobs = [];
+    let selectedJob = null;
+    let salaryMode = 'usd';
+    let currentCvSlot = 'primary';
+    let autoRefreshTimer = null;
+    let savedIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED) || '[]');
+    let tracker = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRACKER) || '[]');
+    let cvSlots = JSON.parse(localStorage.getItem(STORAGE_KEYS.CVS) || 'null');
+
+    if (!cvSlots || typeof cvSlots !== 'object') {
+      cvSlots = { primary: '', scribing: '', billing: '', coding: '', vma: '', priorauth: '' };
+    } else {
+      ['primary', 'scribing', 'billing', 'coding', 'vma', 'priorauth'].forEach(k => { if (typeof cvSlots[k] !== 'string') cvSlots[k] = ''; });
+    }
+
+    const SLOT_LABELS = { primary: 'Primary CV', scribing: 'Scribing CV', billing: 'Billing / RCM CV', coding: 'Medical Coding CV', vma: 'VMA CV', priorauth: 'Prior Auth CV' };
+    let customSlotNames = JSON.parse(localStorage.getItem('medcore_custom_slot_names') || '{}');
+
+    window.handleLogoFallback = function(img) {
+      const step = Number(img.dataset.step || 0);
+      const candidates = ['/logo.png', '/logo.jpg'];
+      if (step < candidates.length) { img.dataset.step = String(step + 1); img.src = candidates[step]; }
+      else { img.style.display = 'none'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex'; }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function safeUrl(url) {
+      try { const p = new URL(url, window.location.origin); return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : 'https://www.linkedin.com/jobs/'; }
+      catch { return 'https://www.linkedin.com/jobs/'; }
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+    window.copyText = function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText || el.textContent || '').then(() => showToast('Copied to clipboard.'));
+    };
+    window.switchTab = function(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById('tab-' + tabName);
+      if (panel) panel.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      if (window.innerWidth < 1024) document.getElementById('sidebar')?.classList.add('hidden');
+    };
+    window.quickFilter = function(category) {
+      const presetEl = document.getElementById('preset-role');
+      const customEl = document.getElementById('custom-role');
+      if (presetEl) presetEl.value = category;
+      if (customEl && category === 'all') customEl.value = '';
+      runLiveJobSearch();
+    };
+    function setSelectedJob(job) {
+      selectedJob = job;
+      const cvLbl = document.getElementById('cv-target-job-label');
+      const prepLbl = document.getElementById('prep-job-label');
+      const scriptLbl = document.getElementById('script-job-label');
+      const cvSel = document.getElementById('cv-job-selector');
+      if (cvLbl) cvLbl.textContent = job ? `${job.title} — ${job.company}` : 'None Selected';
+      if (prepLbl) prepLbl.textContent = job ? `${job.title} — ${job.company}` : 'Select a job';
+      if (scriptLbl) scriptLbl.textContent = job ? `${job.title} — ${job.company}` : 'Select a job';
+      if (cvSel && job && cvSel.value !== job.id) cvSel.value = job.id;
+      updateAtsScore();
+    }
+    function populateCvJobSelector() {
+      const sel = document.getElementById('cv-job-selector');
+      if (!sel) return;
+      sel.innerHTML = allJobs.map(j => `<option value="${escapeHtml(j.id)}">${escapeHtml(j.category)} — ${escapeHtml(j.title)}</option>`).join('');
+      if (selectedJob) sel.value = selectedJob.id;
+    }
+    function computeCvMatch(job) {
+      const cvText = (cvSlots[currentCvSlot] || document.getElementById('cv-textarea')?.value || '').toLowerCase();
+      if (!cvText.trim() || !job.keywords?.length) return null;
+      const matched = job.keywords.filter(k => cvText.includes(k.toLowerCase()));
+      return Math.round((matched.length / job.keywords.length) * 100);
+    }
+    function getEligibilityBadge(job) {
+      const country = (document.getElementById('applicant-country')?.value || '').trim().toLowerCase();
+      if (!country) return `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-softTeal text-deepTeal">Scope: ${job.eligibility === 'us-only' ? 'U.S. Only' : 'Global Remote'}</span>`;
+      const allowed = (job.eligibleCountries || []).map(c => c.toLowerCase());
+      const ok = allowed.includes('worldwide') || allowed.some(c => c.includes(country) || country.includes(c));
+      return ok ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Eligible: ${escapeHtml(country)}</span>` : `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Not Eligible: ${escapeHtml(country)}</span>`;
+    }
+    function formatSalary(job) {
+      if (!job.rateMin && !job.rateMax) return escapeHtml(job.salaryText || 'Salary Not Listed');
+      if (salaryMode === 'pkr') {
+        const minMo = Math.round(job.rateMin * 160 * USD_TO_PKR).toLocaleString();
+        const maxMo = Math.round((job.rateMax || job.rateMin) * 160 * USD_TO_PKR).toLocaleString();
+        return `PKR ${minMo} – ${maxMo}/mo`;
+      }
+      return `$${job.rateMin}${job.rateMax && job.rateMax !== job.rateMin ? ' – $' + job.rateMax : ''}/hr`;
+    }
+    function renderJobs() {
+      const grid = document.getElementById('jobs-grid');
+      if (!grid) return;
+      const preset = document.getElementById('preset-role')?.value || 'all';
+      const custom = (document.getElementById('custom-role')?.value || '').trim().toLowerCase();
+      const locFilter = document.getElementById('location-filter')?.value || 'all';
+      const kw = (document.getElementById('keyword-filter')?.value || '').trim().toLowerCase();
+      const savedOnly = document.getElementById('filter-saved-only')?.checked || false;
+
+      const filtered = allJobs.filter(job => {
+        if (savedOnly && !savedIds.includes(job.id)) return false;
+        if (preset !== 'all' && job.category !== preset && !(`${job.title} ${job.description}`.toLowerCase().includes(preset.toLowerCase()))) return false;
+        if (custom && !(`${job.title} ${job.description} ${job.category} ${job.company}`.toLowerCase().includes(custom))) return false;
+        if (locFilter !== 'all' && job.eligibility !== locFilter) return false;
+        if (kw && !(`${job.ehr} ${(job.keywords || []).join(' ')} ${job.description} ${job.title}`.toLowerCase().includes(kw))) return false;
+        return true;
+      });
+
+      document.getElementById('nav-job-count').textContent = filtered.length;
+      document.getElementById('saved-count').textContent = savedIds.length;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-deepTeal/10 p-8 text-center text-deepTeal/70">No live roles matched those filters. Try clearing a filter or clicking <strong>Search Live Jobs</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(job => {
+        const isSaved = savedIds.includes(job.id);
+        const matchPct = computeCvMatch(job);
+        return `
+          <article class="bg-white rounded-2xl border border-deepTeal/10 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-medTeal">${escapeHtml(job.category)}</span>
+                  <h3 class="font-bold text-lg text-deepTeal leading-snug mt-0.5">${escapeHtml(job.title)}</h3>
+                  <p class="text-xs font-medium text-deepTeal/70 mt-0.5">${escapeHtml(job.company)} &bull; ${escapeHtml(job.location)}</p>
+                </div>
+                <button type="button" onclick="toggleSaveJob('${escapeHtml(job.id)}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg border transition shrink-0 ${isSaved ? 'bg-warmGold/25 border-warmGold text-deepTeal' : 'border-deepTeal/20 text-deepTeal/70 hover:bg-cream'}">${isSaved ? 'Saved' : 'Save'}</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <span class="text-xs font-bold bg-softTeal text-deepTeal px-2.5 py-1 rounded-lg">${formatSalary(job)}</span>
+                ${getEligibilityBadge(job)}
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream border border-deepTeal/15 text-deepTeal/75">${escapeHtml(job.source || 'Live')} &bull; ${escapeHtml(job.postedAt || 'Recent')}</span>
+                ${matchPct !== null ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-medTeal/15 text-deepTeal">CV Match: ${matchPct}%</span>` : ''}
+              </div>
+              <p class="text-sm text-deepTeal/80 mt-3 leading-relaxed">${escapeHtml(job.description)}</p>
+              <p class="text-xs text-deepTeal/60 mt-2"><strong>EHR/Tools:</strong> ${escapeHtml(job.ehr)}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-deepTeal/10">
+              <a href="${safeUrl(job.applyUrl)}" target="_blank" rel="noopener noreferrer" class="bg-warmGold hover:opacity-90 text-deepTeal font-bold px-3.5 py-2 rounded-xl text-xs shadow transition">Apply Live</a>
+              <button type="button" onclick="jobAction('${escapeHtml(job.id)}', 'cv')" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-3 py-2 rounded-xl text-xs transition">Tailor CV</button>
+              <button type="button" onclick="jobAction('${escapeHtml(job.id)}', 'prep')" class="bg-softTeal hover:bg-medTeal/20 text-deepTeal font-semibold px-3 py-2 rounded-xl text-xs transition">Prep</button>
+              <button type="button" onclick="jobAction('${escapeHtml(job.id)}', 'script')" class="bg-softTeal hover:bg-medTeal/20 text-deepTeal font-semibold px-3 py-2 rounded-xl text-xs transition">Script</button>
+              <button type="button" onclick="trackJob('${escapeHtml(job.id)}')" class="border border-deepTeal/20 hover:bg-cream text-deepTeal font-semibold px-3 py-2 rounded-xl text-xs transition ml-auto">Track</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    async function runLiveJobSearch() {
+      const custom = document.getElementById('custom-role')?.value.trim() || '';
+      const preset = document.getElementById('preset-role')?.value || 'all';
+      const locFilter = document.getElementById('location-filter')?.value || 'all';
+      const kw = document.getElementById('keyword-filter')?.value.trim() || '';
+      const grid = document.getElementById('jobs-grid');
+      const btn = document.getElementById('btn-search-now');
+      if (btn) { btn.disabled = true; btn.textContent = 'Searching...'; }
+      if (grid) grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-deepTeal/10 p-8 text-center text-deepTeal/70 font-medium">Searching live remote job boards...</div>`;
+
+      try {
+        const params = new URLSearchParams({ role: preset, custom, location: locFilter, keyword: kw });
+        const res = await fetch(`/api/jobs?${params.toString()}`);
+        if (!res.ok) throw new Error('Server error');
+        const data = await res.json();
+        allJobs = Array.isArray(data.jobs) ? data.jobs : [];
+        populateCvJobSelector();
+        if (allJobs.length) setSelectedJob(allJobs[0]);
+        document.getElementById('live-engine-badge').textContent = data.hasJSearch ? 'JSearch + Public Feeds Active' : 'Public Live Feeds Active';
+        document.getElementById('last-refresh-label').textContent = `Last refreshed: ${new Date().toLocaleTimeString()} (${allJobs.length} live jobs)`;
+        renderJobs();
+        showToast(allJobs.length ? `Loaded ${allJobs.length} live jobs${data.cached ? ' (cached)' : ''}.` : 'No live jobs found.');
+      } catch (err) {
+        console.error(err);
+        if (grid) grid.innerHTML = `<div class="col-span-full bg-red-50 border border-red-200 rounded-2xl p-6 text-center text-red-800 text-sm">Could not reach the Node.js server. Make sure <strong>npm start</strong> is running.</div>`;
+        showToast('Could not fetch live jobs.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Search Live Jobs'; }
+      }
+    }
+
+    function generatePrepQuestions() {
+      const list = document.getElementById('prep-list');
+      if (!list || !selectedJob) return;
+      const kws = (selectedJob.keywords || ['HIPAA', 'EHR']).slice(0, 3).join(', ');
+      const items = [
+        { q: `How do you maintain accuracy and HIPAA compliance in a remote ${selectedJob.title} workflow?`, a: `I work from a locked, encrypted device on a private network, never store PHI locally, verify patient identity with two identifiers, and follow strict documentation/audit trails inside ${selectedJob.ehr}.` },
+        { q: `Which key skills from this role (${kws}) are you most confident performing?`, a: `Through MEDcore MENTORs practical simulations, I practiced ${kws} daily using real-world U.S. clinical and payer scenarios.` },
+        { q: `How do you handle tight turnaround times or high claim/chart volumes during U.S. clinic hours?`, a: `I batch routine tasks by priority, keep standardized EHR templates/checklists ready, and double-check high-risk modifiers or payer rules before final submission.` },
+      ];
+      list.innerHTML = items.map(item => `<div class="bg-cream rounded-xl border border-deepTeal/15 p-4"><p class="font-bold text-sm text-deepTeal">${escapeHtml(item.q)}</p><p class="text-sm text-deepTeal/80 mt-2 leading-relaxed">${escapeHtml(item.a)}</p></div>`).join('');
+    }
+
+    function getSlotLabel(key) { return SLOT_LABELS[key] || customSlotNames[key] || key; }
+    function renderCvSlots() {
+      const container = document.getElementById('cv-slots-container');
+      if (!container) return;
+      container.innerHTML = Object.keys(cvSlots).map(key => {
+        const active = key === currentCvSlot;
+        return `<button type="button" onclick="switchCvSlot('${escapeHtml(key)}')" id="slot-${escapeHtml(key)}" class="cv-slot-btn text-xs font-semibold px-3 py-1.5 rounded-lg transition ${active ? 'bg-deepTeal text-white' : 'bg-softTeal text-deepTeal hover:bg-warmGold/30'}">${escapeHtml(getSlotLabel(key))}</button>`;
+      }).join('');
+    }
+    window.toggleSaveJob = function(id) {
+      if (savedIds.includes(id)) { savedIds = savedIds.filter(x => x !== id); showToast('Removed from saved jobs.'); }
+      else { savedIds.push(id); showToast('Job saved for later.'); }
+      localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(savedIds));
+      renderJobs();
+    };
+    window.jobAction = function(id, action) {
+      const job = allJobs.find(j => j.id === id);
+      if (!job) return;
+      setSelectedJob(job); switchTab(action);
+      if (action === 'prep') generatePrepQuestions();
+      if (action === 'script') generateScript();
+    };
+    window.trackJob = function(id) {
+      const job = allJobs.find(j => j.id === id);
+      if (!job) return;
+      if (tracker.some(t => t.id === id)) { showToast('Job is already in your tracker.'); switchTab('tracker'); return; }
+      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+      tracker.unshift({ id: job.id, title: job.title, company: job.company, status: 'Applied', followUp: nextWeek });
+      localStorage.setItem(STORAGE_KEYS.TRACKER, JSON.stringify(tracker));
+      renderTracker(); showToast('Added to Application Tracker.'); switchTab('tracker');
+    };
+    function openLinkedInSearch(mode) {
+      const role = encodeURIComponent(document.getElementById('li-role')?.value.trim() || 'Medical Billing');
+      const kw = encodeURIComponent(document.getElementById('li-keywords')?.value.trim() || 'remote USA hiring');
+      const url = mode === 'posts'
+        ? `https://www.linkedin.com/search/results/content/?keywords=${role}%20${kw}&sortBy=%22date_posted%22`
+        : `https://www.linkedin.com/jobs/search/?keywords=${role}%20${kw}&f_WT=2`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function analyzeScam() {
+      const text = (document.getElementById('scam-input')?.value || '').trim();
+      const box = document.getElementById('scam-result');
+      if (!box) return;
+      if (!text) { showToast('Paste a job description first to analyze.'); return; }
+      const lower = text.toLowerCase();
+      const redFlags = [
+        { k: 'telegram', label: 'Requests interview or hiring solely via Telegram' },
+        { k: 'whatsapp only', label: 'WhatsApp-only recruitment with no company email' },
+        { k: 'equipment check', label: 'Mentions sending a check to buy equipment (common scam)' },
+        { k: 'registration fee', label: 'Asks for an upfront registration or security fee' },
+        { k: 'pay for training', label: 'Charges fees to start a paid job' },
+        { k: 'gift card', label: 'Mentions gift cards or crypto payments' },
+        { k: '@gmail.com', label: 'Uses a free Gmail address instead of a corporate domain' },
+        { k: '@yahoo.com', label: 'Uses a free Yahoo address instead of a corporate domain' },
+        { k: 'no interview', label: 'Offers immediate hire without an interview' },
+        { k: 'ssn', label: 'Requests sensitive ID/SSN before a formal offer' },
+      ];
+      const greenFlags = [
+        { k: 'hipaa', label: 'Mentions HIPAA compliance standards' },
+        { k: 'ehr', label: 'References specific EHR/EMR workflows' },
+        { k: 'epic', label: 'Names established healthcare software (Epic)' },
+        { k: 'eclinicalworks', label: 'Names established healthcare software (eClinicalWorks)' },
+        { k: 'cpt', label: 'Includes legitimate billing/coding terminology (CPT)' },
+        { k: 'icd-10', label: 'Includes legitimate diagnosis coding terminology (ICD-10)' },
+      ];
+      const foundRed = redFlags.filter(f => lower.includes(f.k));
+      const foundGreen = greenFlags.filter(f => lower.includes(f.k));
+      const riskScore = Math.min(100, Math.max(0, foundRed.length * 25 - foundGreen.length * 10));
+      let badgeClass = 'bg-emerald-100 border-emerald-300 text-emerald-900', verdict = 'Low Risk — Appears Legitimate';
+      if (riskScore >= 50) { badgeClass = 'bg-red-100 border-red-300 text-red-900'; verdict = 'High Risk — Likely Scam'; }
+      else if (riskScore >= 25) { badgeClass = 'bg-amber-100 border-amber-300 text-amber-900'; verdict = 'Medium Risk — Verify Carefully'; }
+      box.className = `mt-6 rounded-2xl border p-5 space-y-3 ${badgeClass}`;
+      box.innerHTML = `<div class="flex items-center justify-between"><h3 class="font-bold text-base">${verdict}</h3><span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/80">Risk Score: ${riskScore}/100</span></div>${foundRed.length ? `<div><p class="text-xs font-bold uppercase mb-1">Red Flags Detected:</p><ul class="list-disc pl-5 text-sm space-y-1">${foundRed.map(f => `<li>${f.label}</li>`).join('')}</ul></div>` : '<p class="text-sm">No major scam red flags detected.</p>'}${foundGreen.length ? `<div><p class="text-xs font-bold uppercase mb-1">Positive Indicators:</p><ul class="list-disc pl-5 text-sm space-y-1">${foundGreen.map(f => `<li>${f.label}</li>`).join('')}</ul></div>` : ''}`;
+      box.classList.remove('hidden');
+    }
+    function updateAtsScore() {
+      const scoreEl = document.getElementById('ats-score-value');
+      const box = document.getElementById('ats-keywords-box');
+      if (!scoreEl || !selectedJob) return;
+      const cvText = (document.getElementById('cv-textarea')?.value || cvSlots[currentCvSlot] || '').toLowerCase();
+      const kws = selectedJob.keywords || [];
+      if (!cvText.trim() || !kws.length) { scoreEl.textContent = '0%'; if (box) box.classList.add('hidden'); return; }
+      const matched = kws.filter(k => cvText.includes(k.toLowerCase()));
+      const missing = kws.filter(k => !cvText.includes(k.toLowerCase()));
+      scoreEl.textContent = Math.round((matched.length / kws.length) * 100) + '%';
+      if (box) {
+        box.innerHTML = `<p class="font-semibold text-deepTeal">Matched (${matched.length}/${kws.length}): <span class="text-emerald-700">${escapeHtml(matched.join(', ') || 'None')}</span></p><p class="font-semibold text-deepTeal mt-1">Missing Keywords: <span class="text-amber-700">${escapeHtml(missing.join(', ') || 'None — Great match!')}</span></p>`;
+        box.classList.remove('hidden');
+      }
+    }
+    window.switchCvSlot = function(key) {
+      cvSlots[currentCvSlot] = document.getElementById('cv-textarea')?.value || '';
+      localStorage.setItem(STORAGE_KEYS.CVS, JSON.stringify(cvSlots));
+      currentCvSlot = key;
+      document.getElementById('cv-textarea').value = cvSlots[key] || '';
+      const slotCategoryMap = { scribing: 'Medical Scribing', billing: 'Medical Billing', coding: 'Medical Coding', vma: 'Virtual Medical Assistant', priorauth: 'Prior Authorization' };
+      const targetCat = slotCategoryMap[key];
+      if (targetCat && allJobs.length) { const m = allJobs.find(j => j.category === targetCat); if (m) setSelectedJob(m); }
+      renderCvSlots(); updateAtsScore(); renderJobs(); showToast(`Switched to ${getSlotLabel(key)}.`);
+    };
+    function addCustomCvSlot() {
+      const name = prompt('Enter a name for your new CV slot (e.g., Cardiology Scribe CV):');
+      if (!name || !name.trim()) return;
+      const key = 'custom_' + name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+      if (cvSlots[key] !== undefined) { showToast('A slot with that name already exists.'); return; }
+      cvSlots[key] = ''; customSlotNames[key] = name.trim();
+      localStorage.setItem(STORAGE_KEYS.CVS, JSON.stringify(cvSlots));
+      localStorage.setItem('medcore_custom_slot_names', JSON.stringify(customSlotNames));
+      window.switchCvSlot(key);
+    }
+
+    let lastStructuredCvHtml = '';
+    function buildStructuredCvData(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let fullName = 'YOUR FULL NAME';
+      for (const candidate of lines.slice(0, 5)) {
+        const cleaned = candidate.split(/[|•,–—]/)[0].trim();
+        const words = cleaned.split(/\s+/).filter(Boolean);
+        if (words.length >= 2 && words.length <= 5 && cleaned.length <= 45 && !/@|\d{4}|summary|experience|skills/i.test(cleaned)) { fullName = cleaned.toUpperCase(); break; }
+      }
+      const targetTitle = selectedJob ? selectedJob.title : 'Remote Healthcare Specialist';
+      const emailMatch = rawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const phoneMatch = rawText.match(/(\+?\d[\d\s\-()]{8,16}\d)/);
+      const linkedinMatch = rawText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9\-_%]+/i);
+      const cityMatch = rawText.match(/\b(Karachi|Lahore|Islamabad|Rawalpindi|Peshawar|Multan|Faisalabad|Quetta|Isakhel|[A-Z][a-z]+),\s*(Pakistan|USA|UK|UAE|Canada)\b/i);
+      const ovName = (document.getElementById('missing-full-name')?.value || '').trim();
+      const ovEmail = (document.getElementById('missing-email')?.value || '').trim();
+      const ovPhone = (document.getElementById('missing-phone')?.value || '').trim();
+      const ovLinkedin = (document.getElementById('missing-linkedin')?.value || '').trim();
+      const ovEducation = (document.getElementById('missing-education')?.value || '').trim();
+      const ovDates = (document.getElementById('missing-dates')?.value || '').trim();
+      if (ovName) fullName = ovName.toUpperCase();
+      const contactParts = [cityMatch ? cityMatch[0] : 'Pakistan (Remote)', ovPhone || (phoneMatch ? phoneMatch[0].trim() : '+92 300 0000000'), ovEmail || (emailMatch ? emailMatch[0] : 'email@example.com')];
+      if (ovLinkedin || linkedinMatch) contactParts.push(ovLinkedin || linkedinMatch[0]);
+      const kws = (selectedJob && Array.isArray(selectedJob.keywords) && selectedJob.keywords.length) ? selectedJob.keywords : ['HIPAA', 'EHR Documentation', 'Medical Terminology', 'Patient Intake'];
+      const ehrText = (selectedJob && selectedJob.ehr) ? selectedJob.ehr : 'Practice Fusion, Epic, eClinicalWorks';
+      const sumMatch = rawText.match(/(?:PROFESSIONAL SUMMARY|SUMMARY|PROFILE|OBJECTIVE)[:\s\-]*([\s\S]{25,520}?)(?=\n\s*(?:SKILLS|CORE SKILLS|PROFESSIONAL EXPERIENCE|EXPERIENCE|EDUCATION|CERTIFICATIONS)|$)/i);
+      let summary = sumMatch ? sumMatch[1].replace(/\s+/g, ' ').trim() : `Detail-oriented healthcare professional trained by MEDcore MENTORs in ${targetTitle} workflows, skilled in ${kws.slice(0, 4).join(', ')}, and experienced with ${ehrText} under strict HIPAA compliance.`;
+      if (!/[.!?]$/.test(summary)) summary += '.';
+      const expMatch = rawText.match(/(?:PROFESSIONAL EXPERIENCE|EXPERIENCE)[:\s\-]*([\s\S]{20,1800}?)(?=\n\s*(?:EDUCATION|CERTIFICATIONS|PROJECTS|LANGUAGES)|$)/i);
+      const expText = expMatch ? expMatch[1].trim() : '';
+      let expBullets = expText.split(/(?:[\n•·]+)/).map(s => s.replace(/^[-*]\s*/, '').replace(/\s+/g, ' ').trim()).filter(s => s.length > 24 && s.length < 240 && !/^(?:remote|present|\d{4})$/i.test(s)).map(s => /[.!?]$/.test(s) ? s : s + '.').slice(0, 6);
+      if (!expBullets.length) expBullets = ['Documented 30+ patient encounters and clinical workflows per week in EHR with high accuracy under HIPAA compliance.', `Applied job-relevant skills including ${kws.slice(0, 4).join(', ')} to maintain clean documentation standards.`, 'Coordinated remote clinical support tasks across U.S. time zones with reliable turnaround and clear communication.'];
+      const dateMatch = (expText || rawText).match(/\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}\s*[-–—]\s*(?:Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4})|\d{2}\/\d{4}\s*[-–—]\s*(?:Present|\d{2}\/\d{4})|\d{4}\s*[-–—]\s*(?:Present|\d{4}))\b/i);
+      const expDates = ovDates || (dateMatch ? dateMatch[0] : '01/2025 – Present');
+      const eduMatch = rawText.match(/EDUCATION[:\s\-]*([\s\S]{10,320}?)(?=\n\s*(?:CERTIFICATIONS|PROJECTS|VOLUNTEERING|LANGUAGES)|$)/i);
+      let eduText = ovEducation || (eduMatch ? eduMatch[1].replace(/\s+/g, ' ').trim() : 'MBBS — Medical University / College, Pakistan');
+      if (!ovEducation && (eduText.length < 18 || /^and\b/i.test(eduText))) eduText = 'MBBS — Medical University / College, Pakistan';
+      const certMatch = rawText.match(/(?:CERTIFICATIONS(?:\s*&\s*TRAINING)?|TRAINING)[:\s\-]*([\s\S]{10,420}?)(?=(?:PROJECTS|VOLUNTEERING|LANGUAGES|$))/i);
+      const certLines = certMatch ? certMatch[1].split(/[\n•·]/).map(s => s.trim()).filter(s => s.length > 5 && s.length < 140).slice(0, 4) : ['Remote Healthcare Training — MEDcore MENTORs, 2026', 'HIPAA Compliance Awareness — Certified'];
+      const missingInfo = [];
+      if (fullName === 'YOUR FULL NAME') missingInfo.push('Full Name');
+      if (!ovEmail && !emailMatch) missingInfo.push('Email Address');
+      if (!ovPhone && !phoneMatch) missingInfo.push('Phone / WhatsApp Number');
+      if (!ovLinkedin && !linkedinMatch) missingInfo.push('LinkedIn Profile URL');
+      if (!ovEducation && (!eduMatch || eduText.includes('Medical University / College'))) missingInfo.push('University / Degree Details');
+      if (!ovDates && !dateMatch) missingInfo.push('Experience Dates (MM/YYYY – MM/YYYY)');
+      const mergedExpBullets = [...expBullets];
+      [`Applied ${kws.slice(0, 4).join(', ')} workflows to maintain accurate, audit-ready documentation for remote U.S. ${targetTitle} operations.`, `Operated EHR systems (${ehrText}) under strict HIPAA privacy standards with consistent turnaround across U.S. time zones.`].forEach(b => {
+        if (mergedExpBullets.length < 6 && !mergedExpBullets.some(x => x.toLowerCase().includes(kws[0]?.toLowerCase() || 'hipaa'))) mergedExpBullets.push(b);
+      });
+      const includeMedcoreToggle = document.getElementById('cv-include-medcore')?.checked ?? false;
+      const medcoreSection = (includeMedcoreToggle || /medcore\s*mentors/i.test(rawText)) ? {
+        title: 'Remote Healthcare Trainee — Practice Fusion EHR (Practical Experience)',
+        org: 'MEDcore MENTORs | Remote (U.S. Healthcare Training)', dates: '6 Months',
+        bullets: ['Completed 6 months of hands-on remote training on Practice Fusion EHR covering clinical charting, patient intake, and documentation accuracy.', 'Practiced real-world U.S. healthcare workflows aligned with HIPAA compliance, EHR navigation, and clean encounter review.', `Applied job-targeted skills (${kws.slice(0, 4).join(', ')}) in simulated clinic scenarios to meet remote agency readiness standards.`],
+      } : null;
+      const projMatch = rawText.match(/(?:PROJECTS|VOLUNTEERING)[:\s\-]*([\s\S]{10,260}?)(?=(?:LANGUAGES|$))/i);
+      const langMatch = rawText.match(/LANGUAGES[:\s\-]*([\s\S]{5,120})/i);
+      return {
+        fullName, targetTitle, contactLine: contactParts.join(' | '), summary, medicalSkills: kws.join(', '),
+        softwareSkills: `EHR systems (${ehrText}), Microsoft Office, Google Workspace, Zoom`,
+        professionalSkills: 'Typing speed (50+ WPM), attention to detail, time management, communication',
+        expDates, expBullets: mergedExpBullets, medcoreSection, missingInfo, eduText, certLines,
+        projText: projMatch ? projMatch[1].replace(/\s+/g, ' ').trim() : '',
+        langText: langMatch ? langMatch[1].replace(/\s+/g, ' ').trim() : 'English (Professional) | Urdu (Native)',
+      };
+    }
+
+    function renderTemplateHtml(d) {
+      const bulletsHtml = d.expBullets.map(b => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join('');
+      const certsHtml = d.certLines.map(c => `<li style="margin-bottom:3px;">${escapeHtml(c)}</li>`).join('');
+      const medcoreHtml = d.medcoreSection ? `<div style="margin-top: 8px;"><div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px;"><span>${escapeHtml(d.medcoreSection.title)}</span><span>${escapeHtml(d.medcoreSection.dates)}</span></div><div style="font-style: italic; font-size: 9pt; color: #4b5563; margin-bottom: 4px;">${escapeHtml(d.medcoreSection.org)}</div><ul style="margin: 0; padding-left: 18px;">${d.medcoreSection.bullets.map(b => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join('')}</ul></div>` : '';
+      const projSection = d.projText ? `<div style="margin-bottom: 12px;"><div style="font-size: 10.5pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 6px;">Projects / Volunteering</div><p style="margin: 0;">${escapeHtml(d.projText)}</p></div>` : '';
+      return `<div style="font-family: Arial, Helvetica, sans-serif; color: #111827; max-width: 780px; margin: 0 auto; line-height: 1.4; font-size: 10pt;"><div style="text-align: center; border-bottom: 2px solid #083F4B; padding-bottom: 8px; margin-bottom: 12px;"><div style="font-size: 18pt; font-weight: 800; letter-spacing: 0.4px; color: #083F4B;">${escapeHtml(d.fullName)}</div><div style="font-size: 11pt; font-weight: 600; color: #1F8089; margin-top: 2px;">${escapeHtml(d.targetTitle)}</div><div style="font-size: 9pt; color: #374151; margin-top: 3px;">${escapeHtml(d.contactLine)}</div></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Professional Summary</div><p style="margin: 0;">${escapeHtml(d.summary)}</p></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Skills</div><p style="margin: 0 0 2px 0;"><strong>Medical:</strong> ${escapeHtml(d.medicalSkills)}</p><p style="margin: 0 0 2px 0;"><strong>Software:</strong> ${escapeHtml(d.softwareSkills)}</p><p style="margin: 0;"><strong>Professional:</strong> ${escapeHtml(d.professionalSkills)}</p></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Professional Experience</div><div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px;"><span>${escapeHtml(d.targetTitle)}</span><span>${escapeHtml(d.expDates)}</span></div><div style="font-style: italic; font-size: 9pt; color: #4b5563; margin-bottom: 4px;">Remote Healthcare Operations</div><ul style="margin: 0; padding-left: 18px;">${bulletsHtml}</ul>${medcoreHtml}</div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Education</div><p style="margin: 0;">${escapeHtml(d.eduText)}</p></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Certifications &amp; Training</div><ul style="margin: 0; padding-left: 18px;">${certsHtml}</ul></div>${projSection}<div><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Languages</div><p style="margin: 0;">${escapeHtml(d.langText)}</p></div></div>`;
+    }
+
+    function generateTailoredCv() {
+      const raw = document.getElementById('cv-textarea').value.trim();
+      const out = document.getElementById('tailored-cv-output');
+      const missingBox = document.getElementById('cv-missing-info-box');
+      if (!raw) { showToast('Paste or upload your CV first.'); return; }
+      const data = buildStructuredCvData(raw);
+      const missingList = document.getElementById('cv-missing-info-list');
+      if (missingBox) {
+        if (data.missingInfo && data.missingInfo.length) {
+          if (missingList) missingList.innerHTML = `<strong>Missing Information Detected — Fill the fields below and click Apply Details &amp; Regenerate CV:</strong><br>${data.missingInfo.map(m => `&bull; ${escapeHtml(m)}`).join(' &nbsp; ')}`;
+          missingBox.classList.remove('hidden');
+        } else missingBox.classList.add('hidden');
+      }
+      lastStructuredCvHtml = renderTemplateHtml(data);
+      out.innerHTML = lastStructuredCvHtml;
+      out.classList.remove('hidden');
+      showToast('ATS CV generated using your official template!');
+    }
+
+    function downloadDoc() {
+      const raw = document.getElementById('cv-textarea').value.trim();
+      const htmlBody = lastStructuredCvHtml || (raw ? renderTemplateHtml(buildStructuredCvData(raw)) : '');
+      if (!htmlBody) { showToast('Nothing to download yet.'); return; }
+      const blob = new Blob([`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ATS CV</title></head><body>${htmlBody}</body></html>`], { type: 'application/msword' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ATS_CV_${(selectedJob?.title || 'MEDcore').replace(/[^a-z0-9]/gi, '_')}.doc`; a.click();
+    }
+
+    function downloadPdf() {
+      const raw = document.getElementById('cv-textarea').value.trim();
+      const htmlBody = lastStructuredCvHtml || (raw ? renderTemplateHtml(buildStructuredCvData(raw)) : '');
+      if (!htmlBody) { showToast('Nothing to save as PDF yet.'); return; }
+      const printWin = window.open('', '_blank', 'width=850,height=1100');
+      if (!printWin) { showToast('Please allow pop-ups to save PDF.'); return; }
+      printWin.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>${escapeHtml(selectedJob?.title || 'MEDcore_ATS_CV')}</title><style>body{margin:0;padding:24px 28px;background:#fff;}@page{size:A4;margin:0;}</style></head><body>${htmlBody}</body></html>`);
+      printWin.document.close(); printWin.focus(); setTimeout(() => { printWin.print(); }, 250);
+    }
+
+    function generateScript() {
+      const out = document.getElementById('script-output');
+      if (!out || !selectedJob) return;
+      out.textContent = `Hi ${selectedJob.company} Hiring Team,\n\nMy name is [Your Name], and I am applying for the ${selectedJob.title} position. I hold hands-on training through MEDcore MENTORs in U.S. remote healthcare workflows, including ${(selectedJob.keywords || []).slice(0, 4).join(', ')}, and EHR tools like ${selectedJob.ehr}.\n\nWorking remotely requires reliability, fast accuracy, and strict HIPAA compliance—which are the exact habits I practice daily. I would welcome the chance to contribute to your team and am available to start immediately on U.S. hours.\n\nThank you for your time and consideration.`;
+    }
+
+    function renderTracker() {
+      const tbody = document.getElementById('tracker-tbody');
+      document.getElementById('nav-tracker-count').textContent = tracker.length;
+      if (!tbody) return;
+      if (!tracker.length) { tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-deepTeal/60">No tracked jobs yet. Click <strong>Track</strong> on any job in Live Job Radar.</td></tr>`; return; }
+      tbody.innerHTML = tracker.map((item, idx) => `<tr class="hover:bg-cream/60"><td class="p-3 font-semibold">${escapeHtml(item.title)}</td><td class="p-3 text-deepTeal/80">${escapeHtml(item.company)}</td><td class="p-3"><select onchange="updateTrackerStatus(${idx}, this.value)" class="rounded-lg border border-deepTeal/20 bg-cream px-2 py-1 text-xs font-medium">${['Applied', 'Interviewing', 'Offer', 'Rejected'].map(s => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td><td class="p-3"><input type="date" value="${escapeHtml(item.followUp)}" onchange="updateTrackerDate(${idx}, this.value)" class="rounded-lg border border-deepTeal/20 bg-cream px-2 py-1 text-xs" /></td><td class="p-3"><button onclick="removeTracker(${idx})" class="text-xs text-red-600 font-semibold hover:underline">Remove</button></td></tr>`).join('');
+    }
+    window.updateTrackerStatus = (i, val) => { tracker[i].status = val; localStorage.setItem(STORAGE_KEYS.TRACKER, JSON.stringify(tracker)); };
+    window.updateTrackerDate = (i, val) => { tracker[i].followUp = val; localStorage.setItem(STORAGE_KEYS.TRACKER, JSON.stringify(tracker)); };
+    window.removeTracker = (i) => { tracker.splice(i, 1); localStorage.setItem(STORAGE_KEYS.TRACKER, JSON.stringify(tracker)); renderTracker(); };
+    function exportTrackerCsv() {
+      if (!tracker.length) { showToast('Tracker is empty.'); return; }
+      const csv = [['Role', 'Company', 'Status', 'Follow-Up Date'], ...tracker.map(t => [t.title, t.company, t.status, t.followUp])].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'MEDcore_Application_Tracker.csv'; a.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('hidden'));
+      document.getElementById('currency-toggle').addEventListener('click', () => {
+        salaryMode = salaryMode === 'usd' ? 'pkr' : 'usd';
+        document.getElementById('currency-toggle').textContent = salaryMode === 'usd' ? 'USD / hr' : 'PKR / mo';
+        renderJobs();
+      });
+      document.getElementById('preset-role').addEventListener('change', runLiveJobSearch);
+      document.getElementById('custom-role').addEventListener('keydown', (e) => { if (e.key === 'Enter') runLiveJobSearch(); });
+      document.getElementById('custom-role').addEventListener('input', renderJobs);
+      document.getElementById('location-filter').addEventListener('change', renderJobs);
+      document.getElementById('applicant-country').addEventListener('input', renderJobs);
+      document.getElementById('keyword-filter').addEventListener('input', renderJobs);
+      document.getElementById('filter-saved-only').addEventListener('change', renderJobs);
+      document.getElementById('auto-refresh-select').addEventListener('change', (e) => {
+        if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+        const mins = parseInt(e.target.value, 10);
+        if (mins > 0) { autoRefreshTimer = setInterval(runLiveJobSearch, mins * 60 * 1000); showToast(`Auto-refresh enabled: every ${mins} minutes.`); }
+        else showToast('Auto-refresh turned off.');
+      });
+      document.getElementById('btn-search-now').addEventListener('click', runLiveJobSearch);
+      document.getElementById('btn-scan-scam').addEventListener('click', analyzeScam);
+      document.getElementById('btn-save-cv').addEventListener('click', () => {
+        cvSlots[currentCvSlot] = document.getElementById('cv-textarea').value;
+        localStorage.setItem(STORAGE_KEYS.CVS, JSON.stringify(cvSlots));
+        updateAtsScore(); renderJobs(); showToast('CV saved, ATS score and job match % updated.');
+      });
+      document.getElementById('btn-tailor-cv').addEventListener('click', generateTailoredCv);
+      document.getElementById('btn-apply-missing-info').addEventListener('click', () => { generateTailoredCv(); showToast('Missing details applied and ATS CV updated.'); });
+      document.getElementById('btn-download-pdf').addEventListener('click', downloadPdf);
+      document.getElementById('btn-download-doc').addEventListener('click', downloadDoc);
+      document.getElementById('btn-add-cv-slot').addEventListener('click', addCustomCvSlot);
+      document.getElementById('cv-file-upload').addEventListener('change', async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
+        if (isPdf) {
+          try {
+            showToast('Reading PDF on server...');
+            const buf = await file.arrayBuffer();
+            const resp = await fetch('/api/parse-pdf', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/pdf' },
+              body: buf,
+            });
+            const result = await resp.json();
+            if (!resp.ok) {
+              showToast(result.error || 'Could not read this PDF.');
+            } else {
+              document.getElementById('cv-textarea').value = result.text;
+              updateAtsScore();
+              showToast(`PDF loaded (${result.totalPages || 1} page${result.totalPages > 1 ? 's' : ''})!`);
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Server error reading PDF. Make sure npm start is running.');
+          }
+        } else {
+          const reader = new FileReader();
+          reader.onload = (ev) => { document.getElementById('cv-textarea').value = ev.target.result || ''; updateAtsScore(); showToast('CV file loaded.'); };
+          reader.readAsText(file);
+        }
+        e.target.value = '';
+      });
+      document.getElementById('btn-generate-prep').addEventListener('click', generatePrepQuestions);
+      document.getElementById('btn-generate-script').addEventListener('click', generateScript);
+      document.getElementById('btn-export-csv').addEventListener('click', exportTrackerCsv);
+
+      renderCvSlots();
+      document.getElementById('cv-job-selector')?.addEventListener('change', (e) => {
+        const picked = allJobs.find(j => j.id === e.target.value);
+        if (picked) { setSelectedJob(picked); showToast(`Target role updated to ${picked.title}.`); }
+      });
+      document.getElementById('cv-textarea').value = cvSlots.primary || '';
+      renderTracker();
+      fetch('/api/rate').then(r => r.json()).then(d => { if (d?.usdToPkr) USD_TO_PKR = d.usdToPkr; }).catch(() => {});
+      await runLiveJobSearch();
+    });
+  </script>
+</body>
+</html>

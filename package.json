@@ -1,0 +1,14 @@
+{
+  "name": "medcore-mentors-job-finder",
+  "version": "1.0.0",
+  "description": "MEDcore MENTORs Live Remote Healthcare Job Finder",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "unpdf": "^3.1.0"
+  }
+}
