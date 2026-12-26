@@ -216,7 +216,7 @@
             </div>
           </div>
           <div class="flex items-center gap-3 bg-softTeal px-4 py-2 rounded-xl shrink-0">
-            <span class="text-xs font-semibold text-deepTeal">ATS Match Score</span>
+            <span id="ai-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-deepTeal border border-medTeal/30">Checking AI...</span><span class="text-xs font-semibold text-deepTeal">ATS Match Score</span>
             <span id="ats-score-value" class="text-xl font-extrabold text-medTeal">0%</span>
           </div>
         </div>
@@ -229,6 +229,15 @@
             <input id="cv-file-upload" type="file" accept=".pdf,.txt,.md" class="hidden" />
           </label>
         </div>
+                <div class="bg-softTeal/50 border border-medTeal/25 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="custom-jd-textarea" class="text-xs font-bold text-deepTeal">Custom Job Description <span class="font-normal text-deepTeal/70">(Optional — Paste any external job from WhatsApp / LinkedIn / Indeed)</span></label>
+            <button type="button" id="btn-clear-custom-jd" class="text-[11px] font-semibold text-medTeal hover:underline">Clear Custom JD</button>
+          </div>
+          <input id="custom-jd-title" type="text" placeholder="Optional: Job Title &amp; Company (e.g. Medical Biller — Precision Health) — leave blank to auto-detect from JD" class="w-full rounded-lg border border-deepTeal/20 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medTeal" />
+          <textarea id="custom-jd-textarea" rows="3" placeholder="Paste the full job description here. When filled, Gemini AI &amp; ATS Score will tailor your CV specifically for THIS job!" class="w-full rounded-lg border border-deepTeal/20 bg-white p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-medTeal"></textarea>
+        </div>
+
         <textarea id="cv-textarea" rows="8" placeholder="Paste your resume text here (summary, skills, EHR tools, CPT/ICD-10, experience, certifications)..." class="w-full rounded-xl border border-deepTeal/20 bg-cream p-4 text-sm focus:outline-none focus:ring-2 focus:ring-medTeal"></textarea>
         <div class="flex flex-wrap gap-3">
           <button id="btn-save-cv" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow transition">Save CV &amp; Check ATS Score</button>
@@ -237,22 +246,28 @@
           <button id="btn-download-doc" class="border border-deepTeal/30 text-deepTeal font-semibold px-4 py-2.5 rounded-xl text-sm hover:bg-softTeal transition">Download .DOC</button>
         </div>
         <div id="ats-keywords-box" class="hidden bg-cream rounded-xl border border-deepTeal/15 p-4 text-sm"></div>
-        <label class="flex items-center gap-2.5 bg-softTeal/70 border border-medTeal/20 rounded-xl px-4 py-2.5 text-xs font-semibold text-deepTeal cursor-pointer">
-          <input id="cv-include-medcore" type="checkbox" class="accent-medTeal w-4 h-4" checked />
-          <span>Add dedicated <strong>MEDcore MENTORs (6 Months — Practice Fusion EHR)</strong> practical experience section if trained at MEDcore MENTORs</span>
-        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <label class="flex-1 flex items-center gap-2.5 bg-softTeal/70 border border-medTeal/20 rounded-xl px-4 py-2.5 text-xs font-semibold text-deepTeal cursor-pointer">
+            <input id="cv-include-medcore" type="checkbox" class="accent-medTeal w-4 h-4" checked />
+            <span>Add <strong>MEDcore MENTORs (6 Months — Practice Fusion EHR)</strong> at top of Experience</span>
+          </label>
+          <label class="flex-1 flex items-center gap-2.5 bg-cream border border-deepTeal/15 rounded-xl px-4 py-2.5 text-xs font-semibold text-deepTeal cursor-pointer">
+            <input id="cv-concise-ats" type="checkbox" class="accent-medTeal w-4 h-4" checked />
+            <span><strong>ATS Concise Mode</strong> (prioritize relevant healthcare skills, hide school/unrelated extras)</span>
+          </label>
+        </div>
         <div id="cv-missing-info-box" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 text-xs leading-relaxed space-y-3">
           <div id="cv-missing-info-list"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-            <input id="missing-full-name" type="text" placeholder="Full Name (e.g. Dr. Ayesha Khan)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
-            <input id="missing-email" type="email" placeholder="Email Address" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
-            <input id="missing-phone" type="text" placeholder="Phone / WhatsApp (+92 300...)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
-            <input id="missing-linkedin" type="text" placeholder="LinkedIn URL (linkedin.com/in/...)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
-            <input id="missing-education" type="text" placeholder="University / Degree Details" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
-            <input id="missing-dates" type="text" placeholder="Experience Dates (e.g. 01/2025 – Present)" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" />
+            <div id="wrap-missing-full-name" class="hidden"><input id="missing-full-name" type="text" placeholder="Full Name (e.g. Dr. Ayesha Khan)" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" /></div>
+            <div id="wrap-missing-email" class="hidden"><input id="missing-email" type="email" placeholder="Email Address" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" /></div>
+            <div id="wrap-missing-phone" class="hidden"><input id="missing-phone" type="text" placeholder="Phone / WhatsApp (+92 300...)" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" /></div>
+            <div id="wrap-missing-linkedin" class="hidden"><input id="missing-linkedin" type="text" placeholder="LinkedIn URL (linkedin.com/in/...)" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" /></div>
+            <div id="wrap-missing-education" class="hidden"><input id="missing-education" type="text" placeholder="University / Degree Details" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" /></div>
+            <div id="wrap-missing-dates" class="hidden"><input id="missing-dates" type="text" placeholder="Experience Dates (e.g. 01/2025 – Present)" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-deepTeal focus:outline-none focus:ring-2 focus:ring-medTeal" /></div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-apply-missing-info" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-4 py-2 rounded-lg text-xs shadow transition">Apply Details &amp; Regenerate CV</button>
+            <button type="button" id="btn-apply-missing-info" class="bg-deepTeal hover:bg-medTeal text-white font-semibold px-4 py-2 rounded-lg text-xs shadow transition">Apply Missing Details &amp; Regenerate CV</button>
           </div>
         </div>
         <div id="tailored-cv-output" class="hidden bg-white rounded-xl border border-medTeal/30 p-6 shadow-inner overflow-x-auto"></div>
@@ -374,13 +389,24 @@
       if (customEl && category === 'all') customEl.value = '';
       runLiveJobSearch();
     };
+    const GENERAL_ROLE_TARGETS = {
+      primary: { id: 'gen-primary', title: 'Remote Healthcare Specialist', company: 'General Role Template', category: 'Remote Healthcare', ehr: 'Practice Fusion, Epic, eClinicalWorks', keywords: ['HIPAA', 'EHR Documentation', 'Patient Coordination', 'Medical Terminology', 'Clinical Documentation'] },
+      scribing: { id: 'gen-scribing', title: 'Virtual Medical Scribe', company: 'General Role Template', category: 'Medical Scribing', ehr: 'Epic, Athenahealth, Practice Fusion', keywords: ['SOAP Notes', 'HPI', 'ROS', 'Physical Exam', 'ICD-10', 'HIPAA', '60 WPM'] },
+      billing: { id: 'gen-billing', title: 'Medical Billing & RCM Specialist', company: 'General Role Template', category: 'Medical Billing', ehr: 'eClinicalWorks, Waystar, Availity', keywords: ['CMS-1500', 'ERA/EOB', 'Denial Management', 'A/R Follow-Up', 'CPT', 'ICD-10', 'HIPAA'] },
+      coding: { id: 'gen-coding', title: 'Outpatient Medical Coder (CPC / ICD-10-CM)', company: 'General Role Template', category: 'Medical Coding', ehr: '3M Encoder, Optum, Epic', keywords: ['CPT', 'ICD-10-CM', 'HCPCS', 'Modifier 25', 'Modifier 59', 'NCCI Edits', 'E/M'] },
+      vma: { id: 'gen-vma', title: 'Virtual Medical Assistant (VMA)', company: 'General Role Template', category: 'Virtual Medical Assistant', ehr: 'Practice Fusion, SimplePractice, Kareo', keywords: ['Patient Intake', 'Scheduling', 'Telehealth', 'Prior Authorization', 'Insurance Verification', 'HIPAA'] },
+      priorauth: { id: 'gen-priorauth', title: 'Prior Authorization & Eligibility Specialist', company: 'General Role Template', category: 'Prior Authorization', ehr: 'Availity, CoverMyMeds, Navinet', keywords: ['Prior Authorization', 'Eligibility', 'Benefit Verification', 'CPT', 'Medicare', 'HIPAA'] },
+    };
+
     function setSelectedJob(job) {
       selectedJob = job;
       const cvLbl = document.getElementById('cv-target-job-label');
       const prepLbl = document.getElementById('prep-job-label');
       const scriptLbl = document.getElementById('script-job-label');
       const cvSel = document.getElementById('cv-job-selector');
-      if (cvLbl) cvLbl.textContent = job ? `${job.title} — ${job.company}` : 'None Selected';
+      const isGen = job && job.id && job.id.startsWith('gen-');
+      const labelText = job ? (isGen ? `${job.title} (General Slot Mode)` : `${job.title} — ${job.company}`) : 'None Selected';
+      if (cvLbl) cvLbl.textContent = labelText;
       if (prepLbl) prepLbl.textContent = job ? `${job.title} — ${job.company}` : 'Select a job';
       if (scriptLbl) scriptLbl.textContent = job ? `${job.title} — ${job.company}` : 'Select a job';
       if (cvSel && job && cvSel.value !== job.id) cvSel.value = job.id;
@@ -389,7 +415,9 @@
     function populateCvJobSelector() {
       const sel = document.getElementById('cv-job-selector');
       if (!sel) return;
-      sel.innerHTML = allJobs.map(j => `<option value="${escapeHtml(j.id)}">${escapeHtml(j.category)} — ${escapeHtml(j.title)}</option>`).join('');
+      const genOptions = Object.values(GENERAL_ROLE_TARGETS).map(g => `<option value="${escapeHtml(g.id)}">General Role — ${escapeHtml(g.title)}</option>`).join('');
+      const jobOptions = allJobs.map(j => `<option value="${escapeHtml(j.id)}">Job Specific — ${escapeHtml(j.title)} (${escapeHtml(j.company)})</option>`).join('');
+      sel.innerHTML = `<optgroup label="General Career Role Templates">${genOptions}</optgroup><optgroup label="Specific Live Jobs">${jobOptions}</optgroup>`;
       if (selectedJob) sel.value = selectedJob.id;
     }
     function computeCvMatch(job) {
@@ -490,7 +518,7 @@
         const data = await res.json();
         allJobs = Array.isArray(data.jobs) ? data.jobs : [];
         populateCvJobSelector();
-        if (allJobs.length) setSelectedJob(allJobs[0]);
+        if (!selectedJob) setSelectedJob(GENERAL_ROLE_TARGETS[currentCvSlot] || GENERAL_ROLE_TARGETS.primary);
         document.getElementById('live-engine-badge').textContent = data.hasJSearch ? 'JSearch + Public Feeds Active' : 'Public Live Feeds Active';
         document.getElementById('last-refresh-label').textContent = `Last refreshed: ${new Date().toLocaleTimeString()} (${allJobs.length} live jobs)`;
         renderJobs();
@@ -504,9 +532,22 @@
       }
     }
 
-    function generatePrepQuestions() {
+    async function generatePrepQuestions() {
       const list = document.getElementById('prep-list');
       if (!list || !selectedJob) return;
+      list.innerHTML = `<div class="bg-softTeal rounded-xl p-4 text-xs font-semibold text-deepTeal">Generating tailored interview Q&amp;As...</div>`;
+      const cvText = document.getElementById('cv-textarea')?.value || '';
+      try {
+        const res = await fetch('/api/ai/prep', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ job: getActiveTargetJob(), cvText }),
+        });
+        const json = await res.json();
+        if (!json.fallback && json.data?.questions?.length) {
+          list.innerHTML = json.data.questions.map(item => `<div class="bg-cream rounded-xl border border-deepTeal/15 p-4"><p class="font-bold text-sm text-deepTeal">${escapeHtml(item.q)}</p><p class="text-sm text-deepTeal/80 mt-2 leading-relaxed">${escapeHtml(item.a)}</p></div>`).join('');
+          return;
+        }
+      } catch {}
       const kws = (selectedJob.keywords || ['HIPAA', 'EHR']).slice(0, 3).join(', ');
       const items = [
         { q: `How do you maintain accuracy and HIPAA compliance in a remote ${selectedJob.title} workflow?`, a: `I work from a locked, encrypted device on a private network, never store PHI locally, verify patient identity with two identifiers, and follow strict documentation/audit trails inside ${selectedJob.ehr}.` },
@@ -555,11 +596,32 @@
         : `https://www.linkedin.com/jobs/search/?keywords=${role}%20${kw}&f_WT=2`;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
-    function analyzeScam() {
+    async function analyzeScam() {
       const text = (document.getElementById('scam-input')?.value || '').trim();
       const box = document.getElementById('scam-result');
       if (!box) return;
       if (!text) { showToast('Paste a job description first to analyze.'); return; }
+      box.className = 'mt-6 rounded-2xl border p-5 bg-softTeal text-deepTeal text-sm';
+      box.textContent = 'Analyzing job safety...';
+      box.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/ai/scam-check', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jobText: text }),
+        });
+        const json = await res.json();
+        if (!json.fallback && json.data) {
+          const d = json.data;
+          let badgeClass = 'bg-emerald-100 border-emerald-300 text-emerald-900';
+          if (d.riskScore >= 50) badgeClass = 'bg-red-100 border-red-300 text-red-900';
+          else if (d.riskScore >= 25) badgeClass = 'bg-amber-100 border-amber-300 text-amber-900';
+          box.className = `mt-6 rounded-2xl border p-5 space-y-3 ${badgeClass}`;
+          box.innerHTML = `<div class="flex items-center justify-between"><h3 class="font-bold text-base">${escapeHtml(d.verdict)} (Gemini AI)</h3><span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/80">Risk Score: ${d.riskScore}/100</span></div>${d.redFlags?.length ? `<div><p class="text-xs font-bold uppercase mb-1">Red Flags Detected:</p><ul class="list-disc pl-5 text-sm space-y-1">${d.redFlags.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>` : '<p class="text-sm">No major scam red flags detected.</p>'}${d.greenFlags?.length ? `<div><p class="text-xs font-bold uppercase mb-1">Positive Indicators:</p><ul class="list-disc pl-5 text-sm space-y-1">${d.greenFlags.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>` : ''}${d.advice ? `<p class="text-xs font-semibold pt-1">Advice: ${escapeHtml(d.advice)}</p>` : ''}`;
+          return;
+        }
+      } catch {}
+
       const lower = text.toLowerCase();
       const redFlags = [
         { k: 'telegram', label: 'Requests interview or hiring solely via Telegram' },
@@ -589,14 +651,60 @@
       else if (riskScore >= 25) { badgeClass = 'bg-amber-100 border-amber-300 text-amber-900'; verdict = 'Medium Risk — Verify Carefully'; }
       box.className = `mt-6 rounded-2xl border p-5 space-y-3 ${badgeClass}`;
       box.innerHTML = `<div class="flex items-center justify-between"><h3 class="font-bold text-base">${verdict}</h3><span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/80">Risk Score: ${riskScore}/100</span></div>${foundRed.length ? `<div><p class="text-xs font-bold uppercase mb-1">Red Flags Detected:</p><ul class="list-disc pl-5 text-sm space-y-1">${foundRed.map(f => `<li>${f.label}</li>`).join('')}</ul></div>` : '<p class="text-sm">No major scam red flags detected.</p>'}${foundGreen.length ? `<div><p class="text-xs font-bold uppercase mb-1">Positive Indicators:</p><ul class="list-disc pl-5 text-sm space-y-1">${foundGreen.map(f => `<li>${f.label}</li>`).join('')}</ul></div>` : ''}`;
-      box.classList.remove('hidden');
     }
+
+    function getActiveTargetJob() {
+      const jdText = (document.getElementById('custom-jd-textarea')?.value || '').trim();
+      const customTitleRaw = (document.getElementById('custom-jd-title')?.value || '').trim();
+      if (jdText.length >= 15) {
+        const parts = customTitleRaw.split(/[-—|]/).map(s => s.trim()).filter(Boolean);
+        const title = parts[0] || '';
+        const company = parts[1] || 'External Job Posting';
+        const jdLower = jdText.toLowerCase();
+        const catalogKws = [
+          'HIPAA', 'EHR', 'EMR', 'Epic', 'eClinicalWorks', 'Practice Fusion', 'Athenahealth', 'Kareo', 'SimplePractice',
+          'Availity', 'Waystar', 'SOAP Notes', 'HPI', 'ROS', 'Physical Exam', 'CPT', 'ICD-10', 'HCPCS', 'CMS-1500',
+          'ERA', 'EOB', 'Denial Management', 'A/R Follow-Up', 'Prior Authorization', 'Eligibility', 'Telehealth',
+          'Patient Intake', 'Scheduling', 'Medical Terminology', 'RCM', 'Modifier 25', 'E/M', 'Excel', 'Documentation'
+        ];
+        const extractedKws = catalogKws.filter(k => jdLower.includes(k.toLowerCase()));
+        const ehrs = ['Epic', 'eClinicalWorks', 'Practice Fusion', 'Athenahealth', 'SimplePractice', 'Kareo', 'Availity', 'Waystar'].filter(e => jdLower.includes(e.toLowerCase()));
+        return {
+          id: 'custom-jd',
+          title: title || 'Custom External Role (Auto-Detect from JD)',
+          company,
+          category: 'Custom Job Description',
+          ehr: ehrs.length ? ehrs.join(', ') : 'EHR / Clinic Systems',
+          keywords: extractedKws.length ? extractedKws : ['HIPAA', 'EHR', 'Clinical Documentation', 'Patient Coordination'],
+          description: jdText,
+        };
+      }
+      return selectedJob;
+    }
+
+    function refreshTargetJobBanner() {
+      const target = getActiveTargetJob();
+      const cvLbl = document.getElementById('cv-target-job-label');
+      const prepLbl = document.getElementById('prep-job-label');
+      const scriptLbl = document.getElementById('script-job-label');
+      const isCustom = target && target.id === 'custom-jd';
+      const isGen = target && target.id && target.id.startsWith('gen-');
+      const labelText = target
+        ? (isCustom ? `${target.title} (Custom JD Active)` : isGen ? `${target.title} (General Slot Mode)` : `${target.title} — ${target.company}`)
+        : 'None Selected';
+      if (cvLbl) cvLbl.textContent = labelText;
+      if (prepLbl) prepLbl.textContent = isCustom ? `${target.title} (Custom JD)` : (target ? `${target.title} — ${target.company}` : 'Select a job');
+      if (scriptLbl) scriptLbl.textContent = isCustom ? `${target.title} (Custom JD)` : (target ? `${target.title} — ${target.company}` : 'Select a job');
+    }
+
     function updateAtsScore() {
+      refreshTargetJobBanner();
       const scoreEl = document.getElementById('ats-score-value');
       const box = document.getElementById('ats-keywords-box');
-      if (!scoreEl || !selectedJob) return;
+      const target = getActiveTargetJob();
+      if (!scoreEl || !target) return;
       const cvText = (document.getElementById('cv-textarea')?.value || cvSlots[currentCvSlot] || '').toLowerCase();
-      const kws = selectedJob.keywords || [];
+      const kws = target.keywords || [];
       if (!cvText.trim() || !kws.length) { scoreEl.textContent = '0%'; if (box) box.classList.add('hidden'); return; }
       const matched = kws.filter(k => cvText.includes(k.toLowerCase()));
       const missing = kws.filter(k => !cvText.includes(k.toLowerCase()));
@@ -611,10 +719,20 @@
       localStorage.setItem(STORAGE_KEYS.CVS, JSON.stringify(cvSlots));
       currentCvSlot = key;
       document.getElementById('cv-textarea').value = cvSlots[key] || '';
-      const slotCategoryMap = { scribing: 'Medical Scribing', billing: 'Medical Billing', coding: 'Medical Coding', vma: 'Virtual Medical Assistant', priorauth: 'Prior Authorization' };
-      const targetCat = slotCategoryMap[key];
-      if (targetCat && allJobs.length) { const m = allJobs.find(j => j.category === targetCat); if (m) setSelectedJob(m); }
-      renderCvSlots(); updateAtsScore(); renderJobs(); showToast(`Switched to ${getSlotLabel(key)}.`);
+      // General CV slots ALWAYS switch to General Role Mode (not random specific job)
+      const genTarget = GENERAL_ROLE_TARGETS[key] || GENERAL_ROLE_TARGETS.primary;
+      setSelectedJob(genTarget);
+      document.getElementById('custom-jd-textarea')?.addEventListener('input', updateAtsScore);
+      document.getElementById('custom-jd-title')?.addEventListener('input', updateAtsScore);
+      document.getElementById('btn-clear-custom-jd')?.addEventListener('click', () => {
+        const jd = document.getElementById('custom-jd-textarea');
+        const jt = document.getElementById('custom-jd-title');
+        if (jd) jd.value = '';
+        if (jt) jt.value = '';
+        updateAtsScore();
+        showToast('Custom Job Description cleared.');
+      });
+      renderCvSlots(); updateAtsScore(); renderJobs(); showToast(`Switched to ${getSlotLabel(key)} (General Role Mode).`);
     };
     function addCustomCvSlot() {
       const name = prompt('Enter a name for your new CV slot (e.g., Cardiology Scribe CV):');
@@ -628,19 +746,111 @@
     }
 
     let lastStructuredCvHtml = '';
-    function buildStructuredCvData(rawText) {
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    function cleanOcrText(raw) {
+      return raw
+        .replace(/\r\n/g, '\n')
+        .replace(/\bOf\s+icer\b/g, 'Officer')
+        .replace(/.*Curriculum Vitae\s*Page\s*\d+\s*of\s*\d+.*/gi, '')
+        .replace(/\bPage\s*\d+\s*of\s*\d+\b/gi, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function extractSection(text, startHeaders, endHeaders) {
+      const startPat = startHeaders.join('|');
+      const endPat = endHeaders.join('|');
+      const re = new RegExp(`(?:^|\\n)\\s*(?:${startPat})\\s*(?:[:\\-]|\\n)([\\s\\S]*?)(?=\\n\\s*(?:${endPat})\\s*(?:[:\\-]|\\n|$)|$)`, 'i');
+      const m = text.match(re);
+      return m ? m[1].trim() : '';
+    }
+
+    function mergeWrappedLines(lines) {
+      const merged = [];
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/^[•\-*]\s*/, '').trim();
+        if (!line) continue;
+        const prev = merged[merged.length - 1];
+        const looksLikeContinuation = prev && !/[.!?]$/.test(prev) && !/\(\d{4}\)$/.test(prev);
+        const startsLowerOrShortTail = prev && (/^[a-z]/.test(line) || (line.split(/\s+/).length <= 3 && !/[A-Z]{2,}/.test(line)));
+        if (merged.length && (looksLikeContinuation || startsLowerOrShortTail)) {
+          merged[merged.length - 1] = `${prev} ${line}`.replace(/\s+/g, ' ');
+        } else {
+          merged.push(line);
+        }
+      }
+      return merged.map(s => /[.!?]$/.test(s) ? s : s + '.');
+    }
+
+    function parseExperienceBlocks(expText) {
+      if (!expText) return [];
+      const dateRegex = /\b((?:\d{2}\/\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{4})\s*[-–—]\s*(?:Present|Current|\d{2}\/\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{4}))\b/i;
+      const lines = expText.split('\n').map(l => l.trim()).filter(Boolean);
+      const rawBlocks = [];
+      let current = null;
+
+      for (const line of lines) {
+        const dm = line.match(dateRegex);
+        if (dm) {
+          if (current) rawBlocks.push(current);
+          const dates = dm[1].trim();
+          const rest = line.replace(dm[0], '').replace(/^[\s|•–—-]+|[\s|•–—-]+$/g, '').replace(/\s*\|\s*$/, '').trim();
+          const parts = rest.split('|').map(s => s.trim()).filter(Boolean);
+          current = { org: parts[0] || rest || 'Healthcare Organization', loc: parts[1] || '', dates, title: '', rawLines: [] };
+        } else if (current) {
+          if (!current.title && line.length < 55 && !/^[•\-*]/.test(line) && !/[.!?]$/.test(line)) {
+            current.title = line;
+          } else {
+            current.rawLines.push(line);
+          }
+        }
+      }
+      if (current) rawBlocks.push(current);
+      return rawBlocks.map(b => ({ ...b, bullets: mergeWrappedLines(b.rawLines) }));
+    }
+
+    function parseEducationLines(eduRaw, conciseMode) {
+      if (!eduRaw) return [];
+      const lines = eduRaw.split('\n').map(s => s.trim()).filter(Boolean);
+      const combined = [];
+      const degreeCue = /\b(bachelor|master|mbbs|md|doctor|diploma|associate|degree|certificate|bs|ms)\b/i;
+      for (const line of lines) {
+        if (degreeCue.test(line) || /\d{4}/.test(line)) {
+          combined.push(line);
+        } else if (combined.length) {
+          combined[combined.length - 1] += ` — ${line}`;
+        } else {
+          combined.push(line);
+        }
+      }
+      if (conciseMode && combined.length > 1) {
+        const filtered = combined.filter(c => !/\b(secondary school|higher secondary|matric|ssc|hssc|apsac)\b/i.test(c));
+        if (filtered.length) return filtered;
+      }
+      return combined;
+    }
+
+    function buildStructuredCvData(rawInput) {
+      const rawText = cleanOcrText(rawInput);
+      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+      const conciseMode = document.getElementById('cv-concise-ats')?.checked ?? true;
+
       let fullName = 'YOUR FULL NAME';
       for (const candidate of lines.slice(0, 5)) {
         const cleaned = candidate.split(/[|•,–—]/)[0].trim();
         const words = cleaned.split(/\s+/).filter(Boolean);
-        if (words.length >= 2 && words.length <= 5 && cleaned.length <= 45 && !/@|\d{4}|summary|experience|skills/i.test(cleaned)) { fullName = cleaned.toUpperCase(); break; }
+        if (words.length >= 2 && words.length <= 5 && cleaned.length <= 45 && !/@|\d{4}|summary|experience|skills/i.test(cleaned)) {
+          fullName = cleaned.toUpperCase();
+          break;
+        }
       }
-      const targetTitle = selectedJob ? selectedJob.title : 'Remote Healthcare Specialist';
+
+      const __tJob = getActiveTargetJob(); const targetTitle = __tJob ? __tJob.title : 'Remote Healthcare Specialist';
+      const headerText = lines.slice(0, 5).join(' | ');
       const emailMatch = rawText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
       const phoneMatch = rawText.match(/(\+?\d[\d\s\-()]{8,16}\d)/);
       const linkedinMatch = rawText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9\-_%]+/i);
-      const cityMatch = rawText.match(/\b(Karachi|Lahore|Islamabad|Rawalpindi|Peshawar|Multan|Faisalabad|Quetta|Isakhel|[A-Z][a-z]+),\s*(Pakistan|USA|UK|UAE|Canada)\b/i);
+      const headerLocMatch = headerText.match(/\b([A-Z][a-zA-Z\s]{1,20},\s*[A-Z][a-zA-Z\s]{2,20})\b/);
+
       const ovName = (document.getElementById('missing-full-name')?.value || '').trim();
       const ovEmail = (document.getElementById('missing-email')?.value || '').trim();
       const ovPhone = (document.getElementById('missing-phone')?.value || '').trim();
@@ -648,78 +858,276 @@
       const ovEducation = (document.getElementById('missing-education')?.value || '').trim();
       const ovDates = (document.getElementById('missing-dates')?.value || '').trim();
       if (ovName) fullName = ovName.toUpperCase();
-      const contactParts = [cityMatch ? cityMatch[0] : 'Pakistan (Remote)', ovPhone || (phoneMatch ? phoneMatch[0].trim() : '+92 300 0000000'), ovEmail || (emailMatch ? emailMatch[0] : 'email@example.com')];
+
+      const contactParts = [
+        headerLocMatch ? headerLocMatch[1].trim() : 'Remote',
+        ovPhone || (phoneMatch ? phoneMatch[0].trim() : '+92 300 0000000'),
+        ovEmail || (emailMatch ? emailMatch[0] : 'email@example.com'),
+      ];
       if (ovLinkedin || linkedinMatch) contactParts.push(ovLinkedin || linkedinMatch[0]);
-      const kws = (selectedJob && Array.isArray(selectedJob.keywords) && selectedJob.keywords.length) ? selectedJob.keywords : ['HIPAA', 'EHR Documentation', 'Medical Terminology', 'Patient Intake'];
-      const ehrText = (selectedJob && selectedJob.ehr) ? selectedJob.ehr : 'Practice Fusion, Epic, eClinicalWorks';
-      const sumMatch = rawText.match(/(?:PROFESSIONAL SUMMARY|SUMMARY|PROFILE|OBJECTIVE)[:\s\-]*([\s\S]{25,520}?)(?=\n\s*(?:SKILLS|CORE SKILLS|PROFESSIONAL EXPERIENCE|EXPERIENCE|EDUCATION|CERTIFICATIONS)|$)/i);
-      let summary = sumMatch ? sumMatch[1].replace(/\s+/g, ' ').trim() : `Detail-oriented healthcare professional trained by MEDcore MENTORs in ${targetTitle} workflows, skilled in ${kws.slice(0, 4).join(', ')}, and experienced with ${ehrText} under strict HIPAA compliance.`;
-      if (!/[.!?]$/.test(summary)) summary += '.';
-      const expMatch = rawText.match(/(?:PROFESSIONAL EXPERIENCE|EXPERIENCE)[:\s\-]*([\s\S]{20,1800}?)(?=\n\s*(?:EDUCATION|CERTIFICATIONS|PROJECTS|LANGUAGES)|$)/i);
-      const expText = expMatch ? expMatch[1].trim() : '';
-      let expBullets = expText.split(/(?:[\n•·]+)/).map(s => s.replace(/^[-*]\s*/, '').replace(/\s+/g, ' ').trim()).filter(s => s.length > 24 && s.length < 240 && !/^(?:remote|present|\d{4})$/i.test(s)).map(s => /[.!?]$/.test(s) ? s : s + '.').slice(0, 6);
-      if (!expBullets.length) expBullets = ['Documented 30+ patient encounters and clinical workflows per week in EHR with high accuracy under HIPAA compliance.', `Applied job-relevant skills including ${kws.slice(0, 4).join(', ')} to maintain clean documentation standards.`, 'Coordinated remote clinical support tasks across U.S. time zones with reliable turnaround and clear communication.'];
-      const dateMatch = (expText || rawText).match(/\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}\s*[-–—]\s*(?:Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4})|\d{2}\/\d{4}\s*[-–—]\s*(?:Present|\d{2}\/\d{4})|\d{4}\s*[-–—]\s*(?:Present|\d{4}))\b/i);
-      const expDates = ovDates || (dateMatch ? dateMatch[0] : '01/2025 – Present');
-      const eduMatch = rawText.match(/EDUCATION[:\s\-]*([\s\S]{10,320}?)(?=\n\s*(?:CERTIFICATIONS|PROJECTS|VOLUNTEERING|LANGUAGES)|$)/i);
-      let eduText = ovEducation || (eduMatch ? eduMatch[1].replace(/\s+/g, ' ').trim() : 'MBBS — Medical University / College, Pakistan');
-      if (!ovEducation && (eduText.length < 18 || /^and\b/i.test(eduText))) eduText = 'MBBS — Medical University / College, Pakistan';
-      const certMatch = rawText.match(/(?:CERTIFICATIONS(?:\s*&\s*TRAINING)?|TRAINING)[:\s\-]*([\s\S]{10,420}?)(?=(?:PROJECTS|VOLUNTEERING|LANGUAGES|$))/i);
-      const certLines = certMatch ? certMatch[1].split(/[\n•·]/).map(s => s.trim()).filter(s => s.length > 5 && s.length < 140).slice(0, 4) : ['Remote Healthcare Training — MEDcore MENTORs, 2026', 'HIPAA Compliance Awareness — Certified'];
+
+      const kws = (__tJob && Array.isArray(__tJob.keywords) && __tJob.keywords.length) ? __tJob.keywords : ['HIPAA', 'EHR Documentation', 'Medical Terminology', 'Patient Intake'];
+      const ehrText = (__tJob && __tJob.ehr) ? __tJob.ehr : 'Practice Fusion, Epic, eClinicalWorks';
+
+      const ALL_HEADERS = ['PROFESSIONAL SUMMARY', 'SUMMARY', 'PROFILE', 'OBJECTIVE', 'PROFESSIONAL EXPERIENCE', 'EXPERIENCE', 'EDUCATION', 'PUBLICATIONS', 'CERTIFICATES', 'CERTIFICATIONS(?:\\s*&\\s*TRAINING)?', 'SKILLS', 'CORE SKILLS', 'COURSES', 'PROJECTS', 'VOLUNTEERING', 'INTERESTS', 'LANGUAGES'];
+      const realSummary = extractSection(rawText, ['PROFESSIONAL SUMMARY', 'SUMMARY', 'PROFILE', 'OBJECTIVE'], ALL_HEADERS).replace(/\s+/g, ' ').trim();
+      const hasMbbs = /\bmbbs\b/i.test(rawText);
+      const yearsMatch = rawText.match(/\b(\d{1,2}\+?\s*years?)\b/i);
+      const yearsStr = yearsMatch ? yearsMatch[1] : 'hands-on';
+
+      // Truly role-tailored ATS summary (removes irrelevant career-goal lines when Concise ATS Mode is ON)
+      const summary = conciseMode
+        ? `${hasMbbs ? 'Medical Doctor (MBBS) and ' : ''}Results-driven healthcare professional with ${yearsStr} of clinical, reception coordination, and medical documentation experience, trained by MEDcore MENTORs for ${targetTitle} workflows. Proficient in ${kws.slice(0, 5).join(', ')} and ${ehrText} under strict HIPAA compliance, ready to support U.S. clinics remotely.`
+        : (realSummary || `Detail-oriented healthcare professional trained for ${targetTitle} workflows using ${kws.slice(0, 4).join(', ')} and ${ehrText}.`);
+
+      const expRaw = extractSection(rawText, ['PROFESSIONAL EXPERIENCE', 'EXPERIENCE'], ALL_HEADERS);
+      let expBlocks = parseExperienceBlocks(expRaw);
+      if (ovDates && expBlocks.length) expBlocks[0].dates = ovDates;
+
+      if (conciseMode && expBlocks.length) {
+        expBlocks = expBlocks.map(b => {
+          const relevantBullets = b.bullets.filter(bl => !/\b(gave lectures|food handlers|teaching|undergraduate medical students|aesthetic)\b/i.test(bl));
+          return { ...b, bullets: relevantBullets.length ? relevantBullets : b.bullets.slice(0, 3) };
+        });
+      }
+
+      if (!expBlocks.length) {
+        expBlocks.push({
+          title: targetTitle, org: 'Healthcare Operations', loc: 'Remote', dates: ovDates || '01/2025 – Present',
+          bullets: [
+            'Documented patient encounters and clinical workflows in EHR with high accuracy under HIPAA compliance.',
+            `Applied ${kws.slice(0, 4).join(', ')} skills to maintain clean clinical and administrative records.`,
+          ]
+        });
+      }
+
+      const eduRaw = ovEducation || extractSection(rawText, ['EDUCATION'], ALL_HEADERS);
+      const eduLines = eduRaw ? parseEducationLines(eduRaw, conciseMode) : ['MBBS — Medical University / College'];
+
+      const certRaw = extractSection(rawText, ['CERTIFICATES', 'CERTIFICATIONS(?:\\s*&\\s*TRAINING)?', 'TRAINING'], ALL_HEADERS);
+      let certLines = certRaw ? mergeWrappedLines(certRaw.split('\n')).map(s => s.replace(/\.$/, '')) : [];
+      if (conciseMode) {
+        certLines = certLines.filter(c => !/\b(aesthetic|cosmetology|facial)\b/i.test(c));
+      }
+      if (!certLines.some(c => /hipaa/i.test(c))) certLines.push('HIPAA Compliance Awareness — Certified');
+
+      const pubRaw = extractSection(rawText, ['PUBLICATIONS'], ALL_HEADERS);
+      let pubLines = pubRaw ? mergeWrappedLines(pubRaw.split('\n')).map(s => s.replace(/\.$/, '')) : [];
+      if (conciseMode) pubLines = []; // Keep remote VMA/Scribe/Billing CVs concise & ATS-focused
+
+      const skillsRaw = extractSection(rawText, ['SKILLS', 'CORE SKILLS'], ALL_HEADERS);
+      let realSkills = skillsRaw ? skillsRaw.split(/[\n•·,]/).map(s => s.trim()).filter(s => s.length > 1) : [];
+      if (conciseMode) {
+        realSkills = realSkills.filter(s => !/\b(teaching english|teaching medicine|aesthetic)\b/i.test(s));
+      }
+
+      const langRaw = extractSection(rawText, ['LANGUAGES'], ALL_HEADERS);
+      const langLines = langRaw
+        ? langRaw.split('\n').map(s => s.trim()).filter(s => s && !/^language\s+proficiency$/i.test(s))
+        : ['English (Professional)', 'Urdu (Native)'];
+
+      // Track ONLY truly missing fields
+      const missingFlags = {
+        fullName: fullName === 'YOUR FULL NAME' && !ovName,
+        email: !ovEmail && !emailMatch,
+        phone: !ovPhone && !phoneMatch,
+        linkedin: !ovLinkedin && !linkedinMatch,
+        education: !ovEducation && !eduRaw,
+        dates: !ovDates && !expRaw,
+      };
       const missingInfo = [];
-      if (fullName === 'YOUR FULL NAME') missingInfo.push('Full Name');
-      if (!ovEmail && !emailMatch) missingInfo.push('Email Address');
-      if (!ovPhone && !phoneMatch) missingInfo.push('Phone / WhatsApp Number');
-      if (!ovLinkedin && !linkedinMatch) missingInfo.push('LinkedIn Profile URL');
-      if (!ovEducation && (!eduMatch || eduText.includes('Medical University / College'))) missingInfo.push('University / Degree Details');
-      if (!ovDates && !dateMatch) missingInfo.push('Experience Dates (MM/YYYY – MM/YYYY)');
-      const mergedExpBullets = [...expBullets];
-      [`Applied ${kws.slice(0, 4).join(', ')} workflows to maintain accurate, audit-ready documentation for remote U.S. ${targetTitle} operations.`, `Operated EHR systems (${ehrText}) under strict HIPAA privacy standards with consistent turnaround across U.S. time zones.`].forEach(b => {
-        if (mergedExpBullets.length < 6 && !mergedExpBullets.some(x => x.toLowerCase().includes(kws[0]?.toLowerCase() || 'hipaa'))) mergedExpBullets.push(b);
-      });
+      if (missingFlags.fullName) missingInfo.push('Full Name');
+      if (missingFlags.email) missingInfo.push('Email Address');
+      if (missingFlags.phone) missingInfo.push('Phone / WhatsApp Number');
+      if (missingFlags.linkedin) missingInfo.push('LinkedIn Profile URL');
+      if (missingFlags.education) missingInfo.push('Education Details');
+      if (missingFlags.dates) missingInfo.push('Experience Dates');
+
       const includeMedcoreToggle = document.getElementById('cv-include-medcore')?.checked ?? false;
       const medcoreSection = (includeMedcoreToggle || /medcore\s*mentors/i.test(rawText)) ? {
-        title: 'Remote Healthcare Trainee — Practice Fusion EHR (Practical Experience)',
+        title: `Remote Healthcare Trainee (${targetTitle}) — Practice Fusion EHR`,
         org: 'MEDcore MENTORs | Remote (U.S. Healthcare Training)', dates: '6 Months',
-        bullets: ['Completed 6 months of hands-on remote training on Practice Fusion EHR covering clinical charting, patient intake, and documentation accuracy.', 'Practiced real-world U.S. healthcare workflows aligned with HIPAA compliance, EHR navigation, and clean encounter review.', `Applied job-targeted skills (${kws.slice(0, 4).join(', ')}) in simulated clinic scenarios to meet remote agency readiness standards.`],
+        bullets: [
+          'Completed 6 months of hands-on U.S. remote healthcare training on Practice Fusion EHR covering clinical charting, patient intake, scheduling, and workflow accuracy.',
+          `Applied job-targeted ${targetTitle} skills (${kws.slice(0, 5).join(', ')}) under strict HIPAA privacy and compliance standards.`,
+          'Collaborated in simulated U.S. outpatient clinic scenarios across EST/CST workflows with high attention to detail and rapid turnaround.',
+        ],
       } : null;
-      const projMatch = rawText.match(/(?:PROJECTS|VOLUNTEERING)[:\s\-]*([\s\S]{10,260}?)(?=(?:LANGUAGES|$))/i);
-      const langMatch = rawText.match(/LANGUAGES[:\s\-]*([\s\S]{5,120})/i);
+
       return {
-        fullName, targetTitle, contactLine: contactParts.join(' | '), summary, medicalSkills: kws.join(', '),
-        softwareSkills: `EHR systems (${ehrText}), Microsoft Office, Google Workspace, Zoom`,
-        professionalSkills: 'Typing speed (50+ WPM), attention to detail, time management, communication',
-        expDates, expBullets: mergedExpBullets, medcoreSection, missingInfo, eduText, certLines,
-        projText: projMatch ? projMatch[1].replace(/\s+/g, ' ').trim() : '',
-        langText: langMatch ? langMatch[1].replace(/\s+/g, ' ').trim() : 'English (Professional) | Urdu (Native)',
+        fullName, targetTitle, contactLine: contactParts.join(' | '), summary,
+        targetSkills: kws.join(', '),
+        realSkills: realSkills.slice(0, 10).join(', '),
+        softwareSkills: `EHR Systems (${ehrText}), Microsoft Office, Google Workspace, Zoom`,
+        expBlocks, medcoreSection, missingInfo, missingFlags,
+        eduLines, certLines, pubLines,
+        langText: langLines.join(' | '),
       };
     }
 
-    function renderTemplateHtml(d) {
-      const bulletsHtml = d.expBullets.map(b => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join('');
-      const certsHtml = d.certLines.map(c => `<li style="margin-bottom:3px;">${escapeHtml(c)}</li>`).join('');
-      const medcoreHtml = d.medcoreSection ? `<div style="margin-top: 8px;"><div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px;"><span>${escapeHtml(d.medcoreSection.title)}</span><span>${escapeHtml(d.medcoreSection.dates)}</span></div><div style="font-style: italic; font-size: 9pt; color: #4b5563; margin-bottom: 4px;">${escapeHtml(d.medcoreSection.org)}</div><ul style="margin: 0; padding-left: 18px;">${d.medcoreSection.bullets.map(b => `<li style="margin-bottom:4px;">${escapeHtml(b)}</li>`).join('')}</ul></div>` : '';
-      const projSection = d.projText ? `<div style="margin-bottom: 12px;"><div style="font-size: 10.5pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 6px;">Projects / Volunteering</div><p style="margin: 0;">${escapeHtml(d.projText)}</p></div>` : '';
-      return `<div style="font-family: Arial, Helvetica, sans-serif; color: #111827; max-width: 780px; margin: 0 auto; line-height: 1.4; font-size: 10pt;"><div style="text-align: center; border-bottom: 2px solid #083F4B; padding-bottom: 8px; margin-bottom: 12px;"><div style="font-size: 18pt; font-weight: 800; letter-spacing: 0.4px; color: #083F4B;">${escapeHtml(d.fullName)}</div><div style="font-size: 11pt; font-weight: 600; color: #1F8089; margin-top: 2px;">${escapeHtml(d.targetTitle)}</div><div style="font-size: 9pt; color: #374151; margin-top: 3px;">${escapeHtml(d.contactLine)}</div></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Professional Summary</div><p style="margin: 0;">${escapeHtml(d.summary)}</p></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Skills</div><p style="margin: 0 0 2px 0;"><strong>Medical:</strong> ${escapeHtml(d.medicalSkills)}</p><p style="margin: 0 0 2px 0;"><strong>Software:</strong> ${escapeHtml(d.softwareSkills)}</p><p style="margin: 0;"><strong>Professional:</strong> ${escapeHtml(d.professionalSkills)}</p></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Professional Experience</div><div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px;"><span>${escapeHtml(d.targetTitle)}</span><span>${escapeHtml(d.expDates)}</span></div><div style="font-style: italic; font-size: 9pt; color: #4b5563; margin-bottom: 4px;">Remote Healthcare Operations</div><ul style="margin: 0; padding-left: 18px;">${bulletsHtml}</ul>${medcoreHtml}</div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Education</div><p style="margin: 0;">${escapeHtml(d.eduText)}</p></div><div style="margin-bottom: 10px;"><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Certifications &amp; Training</div><ul style="margin: 0; padding-left: 18px;">${certsHtml}</ul></div>${projSection}<div><div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Languages</div><p style="margin: 0;">${escapeHtml(d.langText)}</p></div></div>`;
+    function formatContactLineHtml(line) {
+      return String(line || '').split('|').map(part => {
+        const p = part.trim();
+        if (!p) return '';
+        if (/linkedin\.com/i.test(p)) {
+          const href = /^https?:\/\//i.test(p) ? p : 'https://' + p;
+          return `<a href="${safeUrl(href)}" target="_blank" rel="noopener noreferrer" style="color: #0B66C2; text-decoration: underline; font-weight: 600;">LinkedIn</a>`;
+        }
+        if (/^https?:\/\//i.test(p)) {
+          return `<a href="${safeUrl(p)}" target="_blank" rel="noopener noreferrer" style="color: #0B66C2; text-decoration: underline;">${escapeHtml(p)}</a>`;
+        }
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p)) {
+          return `<a href="mailto:${escapeHtml(p)}" style="color: #1F8089; text-decoration: underline;">${escapeHtml(p)}</a>`;
+        }
+        return escapeHtml(p);
+      }).filter(Boolean).join(' &nbsp;|&nbsp; ');
     }
 
-    function generateTailoredCv() {
+    function renderTemplateHtml(d) {
+      const medcoreTopHtml = d.medcoreSection ? `
+        <div style="margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid;">
+          <div style="display: flex; justify-content: space-between; font-weight: 700;">
+            <span>${escapeHtml(d.medcoreSection.title)}</span>
+            <span>${escapeHtml(d.medcoreSection.dates)}</span>
+          </div>
+          <div style="font-style: italic; font-size: 9pt; color: #1F8089; margin-bottom: 3px;">${escapeHtml(d.medcoreSection.org)}</div>
+          <ul style="margin: 0; padding-left: 18px;">${(d.medcoreSection.bullets || []).map(b => `<li style="margin-bottom:2px;">${escapeHtml(b)}</li>`).join('')}</ul>
+        </div>` : '';
+
+      const expHtml = (d.expBlocks || []).map(b => `
+        <div style="margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid;">
+          <div style="display: flex; justify-content: space-between; font-weight: 700;">
+            <span>${escapeHtml(b.title ? `${b.title} — ${b.org}` : b.org)}${b.loc ? ` (${escapeHtml(b.loc)})` : ''}</span>
+            <span>${escapeHtml(b.dates)}</span>
+          </div>
+          <ul style="margin: 3px 0 0 0; padding-left: 18px;">${(b.bullets || []).map(bl => `<li style="margin-bottom:2px;">${escapeHtml(bl)}</li>`).join('')}</ul>
+        </div>
+      `).join('');
+
+      const skillsHtml = Array.isArray(d.skillGroups) && d.skillGroups.length
+        ? d.skillGroups.map(sg => `<p style="margin: 0 0 2px 0;"><strong>${escapeHtml(sg.label)}:</strong> ${escapeHtml(sg.items)}</p>`).join('')
+        : `<p style="margin: 0 0 2px 0;"><strong>Target Role Skills:</strong> ${escapeHtml(d.targetSkills || '')}</p>
+           ${d.realSkills ? `<p style="margin: 0 0 2px 0;"><strong>Clinical &amp; Healthcare Skills:</strong> ${escapeHtml(d.realSkills)}</p>` : ''}
+           <p style="margin: 0;"><strong>Software &amp; Systems:</strong> ${escapeHtml(d.softwareSkills || '')}</p>`;
+
+      const pubHtml = (d.pubLines || []).length ? `
+        <div style="margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Publications</div>
+          <ul style="margin: 0; padding-left: 18px;">${d.pubLines.map(p => `<li style="margin-bottom:2px;">${escapeHtml(p)}</li>`).join('')}</ul>
+        </div>` : '';
+
+      return `<div style="font-family: Arial, Helvetica, sans-serif; color: #111827; max-width: 780px; margin: 0 auto; line-height: 1.38; font-size: 9.8pt;">
+        <div style="text-align: center; border-bottom: 2px solid #083F4B; padding-bottom: 7px; margin-bottom: 10px;">
+          <div style="font-size: 18pt; font-weight: 800; letter-spacing: 0.4px; color: #083F4B;">${escapeHtml(d.fullName)}</div>
+          <div style="font-size: 10.8pt; font-weight: 700; color: #1F8089; margin-top: 2px;">${escapeHtml(d.targetTitle)}</div>
+          <div style="font-size: 9pt; color: #374151; margin-top: 3px;">${formatContactLineHtml(d.contactLine)}</div>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">Professional Summary</div>
+          <p style="margin: 0;">${escapeHtml(d.summary)}</p>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">Core Skills &amp; EHR Systems</div>
+          ${skillsHtml}
+        </div>
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 5px;">Relevant Experience</div>
+          ${medcoreTopHtml}
+          ${expHtml}
+        </div>
+        <div style="margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">Education</div>
+          <ul style="margin: 0; padding-left: 18px;">${(d.eduLines || []).map(e => `<li style="margin-bottom:2px;">${escapeHtml(e)}</li>`).join('')}</ul>
+        </div>
+        <div style="margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">Certifications &amp; Licensure</div>
+          <ul style="margin: 0; padding-left: 18px;">${(d.certLines || []).map(c => `<li style="margin-bottom:2px;">${escapeHtml(c)}</li>`).join('')}</ul>
+        </div>
+        ${pubHtml}
+        <div style="break-inside: avoid; page-break-inside: avoid;">
+          <div style="font-size: 10pt; font-weight: 700; color: #083F4B; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; margin-bottom: 4px;">Languages</div>
+          <p style="margin: 0;">${escapeHtml(d.langText)}</p>
+        </div>
+      </div>`;
+    }
+
+    function applyMissingInfoUi(missingListArr) {
+      const missingBox = document.getElementById('cv-missing-info-box');
+      const missingList = document.getElementById('cv-missing-info-list');
+      if (!missingBox) return;
+      const joined = (missingListArr || []).join(' ').toLowerCase();
+      const flagMap = {
+        'wrap-missing-full-name': /name/.test(joined),
+        'wrap-missing-email': /email/.test(joined),
+        'wrap-missing-phone': /phone/.test(joined),
+        'wrap-missing-linkedin': /linkedin/.test(joined),
+        'wrap-missing-education': /education|degree/.test(joined),
+        'wrap-missing-dates': /date/.test(joined),
+      };
+      Object.entries(flagMap).forEach(([wrapId, isMissing]) => {
+        const el = document.getElementById(wrapId);
+        if (el) el.classList.toggle('hidden', !isMissing);
+      });
+      if (missingListArr && missingListArr.length) {
+        if (missingList) missingList.innerHTML = `<strong>Missing Information Detected — Only missing fields are shown below:</strong><br>${missingListArr.map(m => `&bull; ${escapeHtml(m)}`).join(' &nbsp; ')}`;
+        missingBox.classList.remove('hidden');
+      } else {
+        missingBox.classList.add('hidden');
+      }
+    }
+
+    async function generateTailoredCv() {
       const raw = document.getElementById('cv-textarea').value.trim();
       const out = document.getElementById('tailored-cv-output');
-      const missingBox = document.getElementById('cv-missing-info-box');
+      const btn = document.getElementById('btn-tailor-cv');
       if (!raw) { showToast('Paste or upload your CV first.'); return; }
-      const data = buildStructuredCvData(raw);
-      const missingList = document.getElementById('cv-missing-info-list');
-      if (missingBox) {
-        if (data.missingInfo && data.missingInfo.length) {
-          if (missingList) missingList.innerHTML = `<strong>Missing Information Detected — Fill the fields below and click Apply Details &amp; Regenerate CV:</strong><br>${data.missingInfo.map(m => `&bull; ${escapeHtml(m)}`).join(' &nbsp; ')}`;
-          missingBox.classList.remove('hidden');
-        } else missingBox.classList.add('hidden');
+
+      const includeMedcore = document.getElementById('cv-include-medcore')?.checked ?? true;
+      const conciseMode = document.getElementById('cv-concise-ats')?.checked ?? true;
+      const overrides = {
+        fullName: (document.getElementById('missing-full-name')?.value || '').trim(),
+        email: (document.getElementById('missing-email')?.value || '').trim(),
+        phone: (document.getElementById('missing-phone')?.value || '').trim(),
+        linkedin: (document.getElementById('missing-linkedin')?.value || '').trim(),
+        education: (document.getElementById('missing-education')?.value || '').trim(),
+        dates: (document.getElementById('missing-dates')?.value || '').trim(),
+      };
+
+      if (btn) { btn.disabled = true; btn.textContent = 'AI Tailoring CV...'; }
+      out.innerHTML = `<div class="p-6 text-center text-sm font-semibold text-medTeal">Gemini AI is reading your CV and rewriting it for ${escapeHtml(getActiveTargetJob()?.title || 'your target role')}...</div>`;
+      out.classList.remove('hidden');
+
+      let data = null;
+      let usedGemini = false;
+      try {
+        const resp = await fetch('/api/ai/tailor-cv', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rawCvText: raw, targetJob: getActiveTargetJob(), includeMedcore, conciseMode, overrides }),
+        });
+        const json = await resp.json();
+        if (!json.fallback && json.data) {
+          data = json.data;
+          usedGemini = true;
+          if (typeof data.atsScore === 'number') {
+            document.getElementById('ats-score-value').textContent = data.atsScore + '%';
+            const kwBox = document.getElementById('ats-keywords-box');
+            if (kwBox && (data.matchedKeywords?.length || data.missingKeywords?.length)) {
+              kwBox.innerHTML = `<p class="font-semibold text-deepTeal">AI Matched: <span class="text-emerald-700">${escapeHtml((data.matchedKeywords || []).join(', ') || 'None')}</span></p><p class="font-semibold text-deepTeal mt-1">Suggested ATS Keywords: <span class="text-amber-700">${escapeHtml((data.missingKeywords || []).join(', ') || 'Great coverage!')}</span></p>`;
+              kwBox.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) { console.error(e); }
+
+      if (!data) {
+        data = buildStructuredCvData(raw);
       }
+
+      applyMissingInfoUi(data.missingInfo);
       lastStructuredCvHtml = renderTemplateHtml(data);
       out.innerHTML = lastStructuredCvHtml;
-      out.classList.remove('hidden');
-      showToast('ATS CV generated using your official template!');
+      if (btn) { btn.disabled = false; btn.textContent = 'Generate ATS-Tailored CV'; }
+      showToast(usedGemini ? 'Gemini AI generated your ATS CV!' : 'ATS CV generated (Local Mode).');
     }
 
     function downloadDoc() {
@@ -736,13 +1144,26 @@
       if (!htmlBody) { showToast('Nothing to save as PDF yet.'); return; }
       const printWin = window.open('', '_blank', 'width=850,height=1100');
       if (!printWin) { showToast('Please allow pop-ups to save PDF.'); return; }
-      printWin.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>${escapeHtml(selectedJob?.title || 'MEDcore_ATS_CV')}</title><style>body{margin:0;padding:24px 28px;background:#fff;}@page{size:A4;margin:0;}</style></head><body>${htmlBody}</body></html>`);
+      printWin.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>${escapeHtml(selectedJob?.title || 'MEDcore_ATS_CV')}</title><style>body{margin:0;padding:13mm 15mm;background:#fff;}@page{size:A4;margin:0;}</style></head><body>${htmlBody}</body></html>`);
       printWin.document.close(); printWin.focus(); setTimeout(() => { printWin.print(); }, 250);
     }
 
-    function generateScript() {
+    async function generateScript() {
       const out = document.getElementById('script-output');
       if (!out || !selectedJob) return;
+      out.textContent = 'Generating tailored audio/video script & recruiter email...';
+      const cvText = document.getElementById('cv-textarea')?.value || '';
+      try {
+        const res = await fetch('/api/ai/script', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ job: getActiveTargetJob(), cvText }),
+        });
+        const json = await res.json();
+        if (!json.fallback && json.text) {
+          out.textContent = json.text;
+          return;
+        }
+      } catch {}
       out.textContent = `Hi ${selectedJob.company} Hiring Team,\n\nMy name is [Your Name], and I am applying for the ${selectedJob.title} position. I hold hands-on training through MEDcore MENTORs in U.S. remote healthcare workflows, including ${(selectedJob.keywords || []).slice(0, 4).join(', ')}, and EHR tools like ${selectedJob.ehr}.\n\nWorking remotely requires reliability, fast accuracy, and strict HIPAA compliance—which are the exact habits I practice daily. I would welcome the chance to contribute to your team and am available to start immediately on U.S. hours.\n\nThank you for your time and consideration.`;
     }
 
@@ -830,13 +1251,25 @@
       document.getElementById('btn-generate-script').addEventListener('click', generateScript);
       document.getElementById('btn-export-csv').addEventListener('click', exportTrackerCsv);
 
+      document.getElementById('custom-jd-textarea')?.addEventListener('input', updateAtsScore);
+      document.getElementById('custom-jd-title')?.addEventListener('input', updateAtsScore);
+      document.getElementById('btn-clear-custom-jd')?.addEventListener('click', () => {
+        const jd = document.getElementById('custom-jd-textarea');
+        const jt = document.getElementById('custom-jd-title');
+        if (jd) jd.value = '';
+        if (jt) jt.value = '';
+        updateAtsScore();
+        showToast('Custom Job Description cleared.');
+      });
       renderCvSlots();
       document.getElementById('cv-job-selector')?.addEventListener('change', (e) => {
-        const picked = allJobs.find(j => j.id === e.target.value);
+        const val = e.target.value;
+        const picked = Object.values(GENERAL_ROLE_TARGETS).find(g => g.id === val) || allJobs.find(j => j.id === val);
         if (picked) { setSelectedJob(picked); showToast(`Target role updated to ${picked.title}.`); }
       });
       document.getElementById('cv-textarea').value = cvSlots.primary || '';
       renderTracker();
+      fetch('/api/ai/status').then(r=>r.json()).then(s=>{const p=document.getElementById('ai-status-pill'); if(p){p.textContent=s.enabled?'Gemini AI Active':'Local Mode (Add GEMINI_API_KEY)'; if(s.enabled) p.classList.add('bg-emerald-100','text-emerald-800');}}).catch(()=>{});
       fetch('/api/rate').then(r => r.json()).then(d => { if (d?.usdToPkr) USD_TO_PKR = d.usdToPkr; }).catch(() => {});
       await runLiveJobSearch();
     });
